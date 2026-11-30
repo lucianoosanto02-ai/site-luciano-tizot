@@ -6,7 +6,7 @@ import fastifyFormbody from '@fastify/formbody';
 import fastifyMultipart from '@fastify/multipart';
 import fastifyCookie from '@fastify/cookie';
 import ejs from 'ejs';
-import { join, dirname } from 'node:path';
+import { join, dirname, isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
 
@@ -31,7 +31,8 @@ export async function construirApp ({
   if (tokenMcp && tokenMcp.length < 24) throw new Error('MCP_TOKEN precisa ter pelo menos 24 caracteres.');
 
   const app = Fastify({ logger, trustProxy: true, bodyLimit: 1024 * 1024 });
-  const store = criarStore(pastaDados);
+  // Caminho relativo (ex.: ./data) é sempre a partir da pasta do site, não de onde a hospedagem liga o Node
+  const store = criarStore(isAbsolute(pastaDados) ? pastaDados : resolve(raiz, pastaDados));
   await store.iniciar();
 
   app.decorate('store', store);
