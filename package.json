@@ -1,0 +1,33 @@
+{
+  "name": "site-luciano-tizot",
+  "version": "1.0.0",
+  "description": "Site de imóveis de alto padrão de Luciano Tizot",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --env-file-if-exists=.env --watch src/server.js",
+    "test": "node --test",
+    "exemplos": "node scripts/gerar-exemplos.js",
+    "mcp": "node --env-file-if-exists=.env src/mcp-local.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/formbody": "^8.0.2",
+    "@fastify/multipart": "^9.4.0",
+    "@fastify/static": "^8.3.0",
+    "@fastify/view": "^10.0.2",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "close-with-grace": "^2.5.0",
+    "ejs": "^3.1.10",
+    "fastify": "^5.12.8",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  }
+}

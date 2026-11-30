@@ -1,0 +1,50 @@
+<%- include('_topo') %>
+<% const p = perfil; %>
+<div class="painel-cabeca"><h1>Meus dados</h1></div>
+<% if (msg) { %><p class="alerta" role="status"><%= msg %></p><% } %>
+<% if (p.exemplo) { %><p class="alerta alerta-aviso">Estes dados são de exemplo.</p><% } %>
+<form class="painel-form" method="post" action="/painel/perfil" enctype="multipart/form-data">
+  <fieldset>
+    <legend>Apresentação</legend>
+    <div class="linha-2">
+      <label class="campo"><span>Nome</span><input name="nome" required value="<%= p.nome || '' %>"></label>
+      <label class="campo"><span>Frase abaixo do nome</span><input name="titulo" value="<%= p.titulo || '' %>"></label>
+    </div>
+    <div class="linha-2">
+      <label class="campo"><span>CRECI</span><input name="creci" value="<%= p.creci || '' %>"></label>
+      <label class="campo"><span>Cidade de atuação</span><input name="cidade" value="<%= p.cidade || '' %>"></label>
+    </div>
+    <label class="campo"><span>Texto "Sobre"</span><textarea name="bio" rows="6"><%= p.bio || '' %></textarea></label>
+    <div class="linha-2">
+      <label class="campo campo-arquivo"><span>Sua foto (seção "Sobre")</span><input type="file" name="foto" accept="image/*"></label>
+      <label class="campo campo-arquivo"><span>Foto da capa do site (vertical, fundo escuro fica melhor)</span><input type="file" name="capa" accept="image/*"></label>
+    </div>
+    <% if (p.capa) { %>
+      <div class="painel-foto" style="max-width:180px"><img src="/fotos/<%= p.capa %>-p.webp" alt="Foto da capa atual"><label><input type="checkbox" name="removerCapa"> Tirar da capa</label></div>
+    <% } %>
+  </fieldset>
+  <fieldset>
+    <legend>Contato</legend>
+    <div class="linha-3">
+      <label class="campo"><span>WhatsApp (com DDD)</span><input name="whatsapp" required value="<%= p.whatsapp || '' %>" placeholder="+55 65 99999-9999"></label>
+      <label class="campo"><span>E-mail</span><input name="email" type="email" value="<%= p.email || '' %>"></label>
+      <label class="campo"><span>Instagram</span><input name="instagram" value="<%= p.instagram || '' %>" placeholder="seuperfil"></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Avaliações no Google (opcional)</legend>
+    <div class="linha-3">
+      <label class="campo"><span>Nota</span><input name="googleNota" value="<%= p.google?.nota || '' %>" placeholder="5,0"></label>
+      <label class="campo"><span>Quantidade de avaliações</span><input name="googleTotal" inputmode="numeric" value="<%= p.google?.total || '' %>"></label>
+      <label class="campo"><span>Link do perfil no Google</span><input name="googleLink" value="<%= p.google?.link || '' %>"></label>
+    </div>
+    <p class="suave">Se deixar em branco, o bloco de avaliações não aparece.</p>
+  </fieldset>
+  <fieldset>
+    <legend>Perguntas frequentes</legend>
+    <label class="campo"><span>Escreva a pergunta na primeira linha e a resposta logo abaixo. Deixe uma linha em branco entre uma pergunta e outra.</span>
+      <textarea name="faq" rows="12"><%= (p.faq || []).map(f => `${f.pergunta}\n${f.resposta}`).join('\n\n') %></textarea></label>
+  </fieldset>
+  <div class="painel-form-acoes"><button class="botao" type="submit">Salvar dados</button></div>
+</form>
+<%- include('_rodape') %>

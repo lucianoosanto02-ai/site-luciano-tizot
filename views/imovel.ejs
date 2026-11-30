@@ -1,0 +1,116 @@
+<% const i = imovel; const p = perfil; const primeiroNome = (p.nome || '').split(' ')[0];
+   const msgInteresse = `Olá, ${primeiroNome}! Tenho interesse no imóvel ${i.titulo} (Ref. ${i.ref}).`;
+   const msgVisita = `Olá, ${primeiroNome}! Gostaria de agendar uma visita ao imóvel ${i.titulo} (Ref. ${i.ref}). Qual o melhor dia e horário?`;
+   const video = videoEmbed(i.video); %>
+<%- include('partials/head', { descricao: `${i.titulo} em ${i.condominio || i.bairro}, ${i.cidade}. ${formatarPreco(i.preco)}.`, ogImagem: i.fotos[0] ? `/fotos/${i.fotos[0]}.webp` : '' }) %>
+<main class="pagina-imovel">
+  <div class="largura">
+    <p class="migalha"><a href="/imoveis">Imóveis</a> / <% if (i.condominio) { %><a href="/condominios/<%= slug(i.condominio) %>"><%= i.condominio %></a> / <% } %>Ref. <%= i.ref %></p>
+  </div>
+
+  <% if (i.fotos.length) { %>
+  <section class="galeria largura" aria-label="Fotos do imóvel">
+    <button class="galeria-principal" type="button" data-abrir="0">
+      <img src="/fotos/<%= i.fotos[0] %>.webp" alt="<%= i.titulo %>, foto 1" fetchpriority="high">
+    </button>
+    <% if (i.fotos.length > 1) { %>
+    <div class="galeria-lado">
+      <% i.fotos.slice(1, 3).forEach((f, n) => { %>
+        <button type="button" data-abrir="<%= n + 1 %>"><img src="/fotos/<%= f %>-p.webp" alt="<%= i.titulo %>, foto <%= n + 2 %>" loading="lazy"></button>
+      <% }) %>
+    </div>
+    <% } %>
+    <button class="botao botao-pequeno botao-claro galeria-todas" type="button" data-abrir="0">Ver as <%= i.fotos.length %> fotos</button>
+  </section>
+  <dialog class="visor" aria-label="Fotos do imóvel">
+    <img alt="">
+    <p class="visor-contador"></p>
+    <button class="visor-fechar" type="button" aria-label="Fechar">×</button>
+    <button class="visor-ant" type="button" aria-label="Foto anterior">‹</button>
+    <button class="visor-prox" type="button" aria-label="Próxima foto">›</button>
+    <script type="application/json" class="visor-fotos"><%- JSON.stringify(i.fotos.map(f => `/fotos/${f}.webp`)) %></script>
+  </dialog>
+  <% } %>
+
+  <div class="largura imovel-corpo">
+    <div class="imovel-principal">
+      <p class="imovel-local"><%= i.tipo %> em <%= i.condominio || i.bairro %>, <%= i.cidade %></p>
+      <h1><%= i.titulo %></h1>
+      <% if (i.status !== 'disponivel') { %><p class="etiqueta etiqueta-inline"><%= STATUS[i.status] %></p><% } %>
+
+      <dl class="ficha">
+        <% if (i.tipo !== 'Terreno') { %>
+          <div><dt>Suítes</dt><dd><%= i.suites %></dd></div>
+          <div><dt>Banheiros</dt><dd><%= i.banheiros %></dd></div>
+          <div><dt>Vagas</dt><dd><%= i.vagas %></dd></div>
+        <% } %>
+        <% if (i.areaConstruida) { %><div><dt>Área construída</dt><dd><%= formatarArea(i.areaConstruida) %></dd></div><% } %>
+        <% if (i.areaTerreno) { %><div><dt>Terreno</dt><dd><%= formatarArea(i.areaTerreno) %></dd></div><% } %>
+      </dl>
+
+      <div class="texto-longo">
+        <% (i.descricao || '').split(/\n+/).forEach(par => { %><p><%= par %></p><% }) %>
+      </div>
+
+      <% if (i.itens && i.itens.length) { %>
+        <h2>Destaques do imóvel</h2>
+        <ul class="itens">
+          <% i.itens.forEach(item => { %><li><%= item %></li><% }) %>
+        </ul>
+      <% } %>
+
+      <% if (video) { %>
+        <h2>Vídeo do imóvel</h2>
+        <div class="video"><iframe src="<%= video %>" title="Vídeo de <%= i.titulo %>" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+      <% } %>
+
+      <% if (i.tipo !== 'Terreno' || i.preco) { %>
+      <section class="simulador" aria-labelledby="t-sim" data-preco="<%= i.preco %>">
+        <h2 id="t-sim">Simule o financiamento</h2>
+        <div class="simulador-campos">
+          <label class="campo"><span>Entrada</span>
+            <select name="entrada"><% [20,30,40,50,60].forEach(e => { %><option value="<%= e %>" <%= e===30?'selected':'' %>><%= e %>%</option><% }) %></select>
+          </label>
+          <label class="campo"><span>Prazo</span>
+            <select name="prazo"><% [10,15,20,25,30,35].forEach(a => { %><option value="<%= a %>" <%= a===30?'selected':'' %>><%= a %> anos</option><% }) %></select>
+          </label>
+          <label class="campo"><span>Juros ao ano</span>
+            <input name="juros" type="number" step="0.1" min="1" max="30" value="11.5" inputmode="decimal">
+          </label>
+        </div>
+        <dl class="simulador-resultado">
+          <div><dt>Valor da entrada</dt><dd data-r="entrada"></dd></div>
+          <div><dt>Valor financiado</dt><dd data-r="financiado"></dd></div>
+          <div><dt>Primeira parcela</dt><dd data-r="primeira"></dd></div>
+          <div><dt>Última parcela</dt><dd data-r="ultima"></dd></div>
+        </dl>
+        <p class="nota">Cálculo aproximado pela tabela SAC, sem seguros, taxas, ITBI e cartório. As condições reais dependem do banco e da análise de crédito.</p>
+      </section>
+      <% } %>
+    </div>
+
+    <aside class="imovel-lateral">
+      <div class="caixa-preco">
+        <p class="caixa-preco-rotulo">Valor de venda</p>
+        <p class="caixa-preco-valor"><%= formatarPreco(i.preco) %></p>
+        <a class="botao botao-cheio" target="_blank" rel="noopener" href="<%= linkWhats(p.whatsapp, msgInteresse) %>">Falar sobre este imóvel</a>
+        <a class="botao botao-contorno botao-cheio" target="_blank" rel="noopener" href="<%= linkWhats(p.whatsapp, msgVisita) %>">Agendar visita</a>
+        <div class="caixa-corretor">
+          <% if (p.foto) { %><img src="/fotos/<%= p.foto %>-p.webp" alt=""><% } else { %><img src="/static/img/retrato-exemplo.svg" alt=""><% } %>
+          <p><strong><%= p.nome %></strong><br><span class="suave"><%= p.creci %></span></p>
+        </div>
+        <p class="nota">Ref. <%= i.ref %></p>
+      </div>
+    </aside>
+  </div>
+
+  <% if (semelhantes.length) { %>
+  <section class="secao largura" aria-labelledby="t-semelhantes">
+    <div class="secao-cabeca"><h2 id="t-semelhantes">Você também pode gostar</h2></div>
+    <div class="grade-imoveis">
+      <% semelhantes.forEach(s => { %><%- include('partials/card', { i: s }) %><% }) %>
+    </div>
+  </section>
+  <% } %>
+</main>
+<%- include('partials/foot', { msgWhats: msgInteresse }) %>

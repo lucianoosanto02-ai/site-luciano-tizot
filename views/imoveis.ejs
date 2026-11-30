@@ -1,0 +1,19 @@
+<%- include('partials/head') %>
+<main class="largura pagina">
+  <h1 class="pagina-titulo">Imóveis à venda</h1>
+  <%- include('partials/busca') %>
+  <div class="secao-cabeca resultado">
+    <p><%= plural(imoveis.length, 'imóvel encontrado', 'imóveis encontrados') %></p>
+    <% if (buscou) { %><a href="/imoveis">Limpar busca</a><% } %>
+  </div>
+  <% if (!imoveis.length) { %>
+    <div class="vazio">
+      <p>Nenhum imóvel anunciado com esses filtros. Muitas vendas acontecem sem anúncio: me conte o que você procura.</p>
+      <a class="botao" href="/#encontro">Pedir uma busca personalizada</a>
+    </div>
+  <% } %>
+  <div class="grade-imoveis">
+    <% imoveis.forEach(i => { %><%- include('partials/card', { i }) %><% }) %>
+  </div>
+</main>
+<%- include('partials/foot') %>

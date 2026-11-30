@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title><%= typeof titulo !== 'undefined' ? titulo : 'Painel' %> | Painel</title>
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/site.css">
+</head>
+<body class="painel">
+<header class="painel-topo">
+  <div class="largura painel-topo-in">
+    <a class="marca" href="/painel"><span class="marca-nome"><%= perfil.nome %></span><span class="marca-sub">Painel do corretor</span></a>
+    <% if (typeof semMenu === 'undefined') { %>
+    <nav class="menu">
+      <a href="/painel">Imóveis</a>
+      <a href="/painel/perfil">Meus dados</a>
+      <a href="/" target="_blank">Ver site</a>
+      <form method="post" action="/painel/sair"><button class="link-botao" type="submit">Sair</button></form>
+    </nav>
+    <% } %>
+  </div>
+</header>
+<main class="largura painel-corpo">

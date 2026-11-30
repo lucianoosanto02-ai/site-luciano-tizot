@@ -1,0 +1,14 @@
+<%- include('partials/head') %>
+<main class="largura pagina">
+  <p class="migalha"><a href="/imoveis">Imóveis</a> / <%= nome %></p>
+  <h1 class="pagina-titulo"><%= nome %></h1>
+  <p class="pagina-sub"><%= cidade %>. <%= plural(imoveis.length, 'imóvel disponível', 'imóveis disponíveis') %>.</p>
+  <div class="grade-imoveis">
+    <% imoveis.forEach(i => { %><%- include('partials/card', { i }) %><% }) %>
+  </div>
+  <div class="vazio">
+    <p>Procura algo em <%= nome %> que não está aqui? Tenho acesso a imóveis que não são anunciados.</p>
+    <a class="botao" target="_blank" rel="noopener" href="<%= linkWhats(perfil.whatsapp, `Olá! Procuro um imóvel em ${nome}. Pode me ajudar?`) %>">Perguntar no WhatsApp</a>
+  </div>
+</main>
+<%- include('partials/foot') %>

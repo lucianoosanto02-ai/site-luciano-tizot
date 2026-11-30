@@ -1,0 +1,35 @@
+<%- include('_topo') %>
+<div class="painel-cabeca">
+  <h1>Imóveis</h1>
+  <a class="botao" href="/painel/novo">Cadastrar imóvel</a>
+</div>
+<% if (msg) { %><p class="alerta" role="status"><%= msg %></p><% } %>
+<% if (temExemplos) { %>
+  <div class="alerta alerta-aviso">
+    <p>Os imóveis marcados como <strong>exemplo</strong> servem só para você ver como o site fica. Quando cadastrar os seus, apague os exemplos.</p>
+    <form method="post" action="/painel/apagar-exemplos" data-confirmar="Apagar todos os imóveis de exemplo?"><button class="botao botao-pequeno botao-contorno" type="submit">Apagar imóveis de exemplo</button></form>
+  </div>
+<% } %>
+<% if (!imoveis.length) { %><p class="vazio">Nenhum imóvel ainda. Clique em "Cadastrar imóvel" para começar.</p><% } %>
+<ul class="painel-lista">
+  <% imoveis.forEach(i => { %>
+  <li>
+    <% if (i.fotos[0]) { %><img src="/fotos/<%= i.fotos[0] %>-p.webp" alt=""><% } else { %><span class="sem-foto">Sem foto</span><% } %>
+    <div class="painel-lista-texto">
+      <p><strong><%= i.titulo %></strong> <% if (i.exemplo) { %><span class="selo-exemplo">exemplo</span><% } %></p>
+      <p class="suave">Ref. <%= i.ref %>. <%= i.condominio || i.bairro %>, <%= i.cidade %>. <%= formatarPreco(i.preco) %>.</p>
+      <p>
+        <span class="status status-<%= i.status %>"><%= STATUS[i.status] %></span>
+        <% if (i.publicado === false) { %><span class="status">Escondido do site</span><% } %>
+        <% if (i.destaque) { %><span class="status">Destaque</span><% } %>
+      </p>
+    </div>
+    <div class="painel-lista-acoes">
+      <a class="botao botao-pequeno" href="/painel/editar/<%= i.ref %>">Editar</a>
+      <a class="botao botao-pequeno botao-contorno" href="/imoveis/<%= i.ref %>" target="_blank">Ver no site</a>
+    </div>
+  </li>
+  <% }) %>
+</ul>
+<p class="suave painel-mcp"><% if (mcpAtivo) { %>Conexão com o Claude (MCP) ligada no endereço <code>/mcp</code>.<% } else { %>Conexão com o Claude (MCP) desligada. Para ligar, defina a variável MCP_TOKEN no servidor.<% } %></p>
+<%- include('_rodape') %>

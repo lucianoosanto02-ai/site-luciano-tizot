@@ -1,0 +1,39 @@
+<%
+  const p = perfil || {};
+  const tituloPagina = (typeof titulo !== 'undefined' && titulo) ? `${titulo} | ${p.nome}` : `${p.nome} | ${p.titulo}`;
+  const msgPadrao = `Olá, ${(p.nome || '').split(' ')[0]}! Vim pelo seu site e gostaria de conversar sobre imóveis.`;
+  const sobreFoto = typeof headerSobreFoto !== 'undefined' && headerSobreFoto;
+%>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= tituloPagina %></title>
+<meta name="description" content="<%= typeof descricao !== 'undefined' ? descricao : `${p.nome}, ${p.titulo}. Casas, apartamentos e terrenos em condomínio em ${p.cidade}.` %>">
+<meta name="theme-color" content="#0C0C0D">
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/site.css">
+<% if (typeof ogImagem !== 'undefined' && ogImagem) { %><meta property="og:image" content="<%= ogImagem %>"><% } %>
+<meta property="og:title" content="<%= tituloPagina %>">
+</head>
+<body class="<%= typeof classeBody !== 'undefined' ? classeBody : '' %>">
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo <%= sobreFoto ? 'topo-sobre-foto' : '' %>">
+  <div class="largura topo-in">
+    <a href="/" class="marca" aria-label="<%= p.nome %>, página inicial">
+      <span class="marca-nome"><%= p.nome %></span>
+      <span class="marca-sub">Imóveis de alto padrão</span>
+    </a>
+    <nav class="menu" aria-label="Principal">
+      <a href="/imoveis">Imóveis</a>
+      <a href="/#encontro">Encontro para você</a>
+      <a href="/#sobre">Sobre</a>
+      <a class="botao botao-pequeno botao-claro" target="_blank" rel="noopener" href="<%= linkWhats(p.whatsapp, msgPadrao) %>">WhatsApp</a>
+    </nav>
+  </div>
+</header>
+<div id="conteudo"></div>

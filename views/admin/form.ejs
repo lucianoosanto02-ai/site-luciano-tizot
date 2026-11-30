@@ -1,0 +1,83 @@
+<%- include('_topo') %>
+<% const i = imovel || { tipo: 'Casa', status: 'disponivel', cidade: 'Cuiabá', fotos: [], itens: [], publicado: true }; %>
+<div class="painel-cabeca">
+  <h1><%= imovel ? `Editar ${i.ref}` : 'Cadastrar imóvel' %></h1>
+  <a href="/painel">Voltar</a>
+</div>
+<form class="painel-form" method="post" action="/painel/salvar" enctype="multipart/form-data">
+  <input type="hidden" name="ref" value="<%= i.ref || '' %>">
+
+  <fieldset>
+    <legend>Informações principais</legend>
+    <label class="campo"><span>Título do anúncio</span><input name="titulo" required maxlength="120" value="<%= i.titulo || '' %>" placeholder="Ex.: Casa térrea com piscina e 4 suítes"></label>
+    <div class="linha-3">
+      <label class="campo"><span>Tipo</span><select name="tipo"><% TIPOS.forEach(t => { %><option <%= i.tipo===t?'selected':'' %>><%= t %></option><% }) %></select></label>
+      <label class="campo"><span>Situação</span><select name="status"><% Object.entries(STATUS).forEach(([k,v]) => { %><option value="<%= k %>" <%= i.status===k?'selected':'' %>><%= v %></option><% }) %></select></label>
+      <label class="campo"><span>Preço (R$)</span><input name="preco" required inputmode="numeric" value="<%= i.preco ? Number(i.preco).toLocaleString('pt-BR') : '' %>" placeholder="Ex.: 4.900.000"></label>
+    </div>
+    <div class="linha-3">
+      <label class="campo"><span>Condomínio</span><input name="condominio" list="lista-condominios" value="<%= i.condominio || '' %>" placeholder="Ex.: Florais Itália"></label>
+      <label class="campo"><span>Bairro</span><input name="bairro" value="<%= i.bairro || '' %>"></label>
+      <label class="campo"><span>Cidade</span><input name="cidade" value="<%= i.cidade || '' %>"></label>
+    </div>
+    <datalist id="lista-condominios"><% condominios.forEach(c => { %><option value="<%= c %>"><% }) %></datalist>
+  </fieldset>
+
+  <fieldset>
+    <legend>Medidas</legend>
+    <div class="linha-5">
+      <label class="campo"><span>Suítes</span><input name="suites" type="number" min="0" value="<%= i.suites ?? '' %>"></label>
+      <label class="campo"><span>Banheiros</span><input name="banheiros" type="number" min="0" value="<%= i.banheiros ?? '' %>"></label>
+      <label class="campo"><span>Vagas</span><input name="vagas" type="number" min="0" value="<%= i.vagas ?? '' %>"></label>
+      <label class="campo"><span>Área construída (m²)</span><input name="areaConstruida" type="number" min="0" value="<%= i.areaConstruida || '' %>"></label>
+      <label class="campo"><span>Terreno (m²)</span><input name="areaTerreno" type="number" min="0" value="<%= i.areaTerreno || '' %>"></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Descrição</legend>
+    <label class="campo"><span>Texto sobre o imóvel</span><textarea name="descricao" rows="6"><%= i.descricao || '' %></textarea></label>
+    <label class="campo"><span>Destaques (um por linha)</span><textarea name="itens" rows="5" placeholder="Piscina aquecida&#10;Automação completa&#10;Energia solar"><%= (i.itens || []).join('\n') %></textarea></label>
+    <label class="campo"><span>Link do vídeo no YouTube (opcional)</span><input name="video" value="<%= i.video || '' %>" placeholder="https://youtu.be/..."></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Fotos</legend>
+    <% if (i.fotos.length) { %>
+      <p class="suave">Escolha a foto de capa e marque as que quer remover.</p>
+      <div class="painel-fotos">
+        <% i.fotos.forEach((f, n) => { %>
+          <div class="painel-foto">
+            <img src="/fotos/<%= f %>-p.webp" alt="Foto <%= n + 1 %>">
+            <label><input type="radio" name="capa" value="<%= f %>" <%= n === 0 ? 'checked' : '' %>> Capa</label>
+            <label><input type="checkbox" name="removerFoto" value="<%= f %>"> Remover</label>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+    <label class="campo campo-arquivo">
+      <span>Adicionar fotos</span>
+      <input type="file" name="fotos" accept="image/*" multiple>
+      <small class="suave">Pode selecionar várias de uma vez, direto da galeria do celular. O site deixa as fotos leves sozinho.</small>
+    </label>
+    <div class="previas" aria-live="polite"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Exibição</legend>
+    <label class="check"><input type="checkbox" name="publicado" <%= i.publicado !== false ? 'checked' : '' %>> Mostrar no site</label>
+    <label class="check"><input type="checkbox" name="destaque" <%= i.destaque ? 'checked' : '' %>> Colocar entre os destaques da página inicial</label>
+    <p class="suave">Imóveis marcados como vendidos saem da lista do site automaticamente.</p>
+  </fieldset>
+
+  <div class="painel-form-acoes">
+    <button class="botao" type="submit">Salvar imóvel</button>
+    <a href="/painel">Cancelar</a>
+  </div>
+</form>
+<% if (imovel) { %>
+<form class="painel-excluir" method="post" action="/painel/excluir/<%= i.ref %>" data-confirmar="Excluir este imóvel e todas as fotos? Isso não pode ser desfeito.">
+  <button class="link-botao perigo" type="submit">Excluir este imóvel</button>
+</form>
+<% } %>
+<%- include('_rodape') %>

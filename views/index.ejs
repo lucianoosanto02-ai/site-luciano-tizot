@@ -1,0 +1,130 @@
+<%- include('partials/head', { headerSobreFoto: true, classeBody: 'pagina-inicial' }) %>
+<%
+  const p = perfil;
+  const msgPadrao = `Olá, ${(p.nome || '').split(' ')[0]}! Vim pelo seu site e gostaria de conversar sobre imóveis.`;
+  const capa = destaques.find(i => i.fotos[0]);
+  const nomes = (p.nome || '').split(' ');
+%>
+<% if (p.capa) { %>
+<section class="capa capa-retrato">
+  <div class="capa-retrato-foto">
+    <img src="/fotos/<%= p.capa %>.webp" alt="<%= p.nome %>" fetchpriority="high">
+  </div>
+  <div class="largura capa-texto">
+    <h1 class="capa-nome"><span><%= nomes[0] %></span> <span><%= nomes.slice(1).join(' ') %></span></h1>
+    <p class="capa-frase"><%= p.titulo %><% if (p.cidade) { %> em <%= p.cidade %><% } %>.</p>
+    <div class="capa-acoes">
+      <a class="botao botao-ipe" href="/imoveis">Ver imóveis</a>
+      <a class="botao botao-contorno-claro" target="_blank" rel="noopener" href="<%= linkWhats(p.whatsapp, msgPadrao) %>">Falar no WhatsApp</a>
+    </div>
+  </div>
+</section>
+<% } else { %>
+<section class="capa">
+  <% if (capa) { %>
+    <img class="capa-foto" src="/fotos/<%= capa.fotos[0] %>.webp" alt="<%= capa.titulo %>" fetchpriority="high">
+  <% } %>
+  <div class="capa-veu"></div>
+  <div class="largura capa-texto">
+    <h1 class="capa-nome"><span><%= nomes[0] %></span> <span><%= nomes.slice(1).join(' ') %></span></h1>
+    <p class="capa-frase"><%= p.titulo %><% if (p.cidade) { %> em <%= p.cidade %><% } %>.</p>
+    <div class="capa-acoes">
+      <a class="botao botao-ipe" href="/imoveis">Ver imóveis</a>
+      <a class="botao botao-contorno-claro" target="_blank" rel="noopener" href="<%= linkWhats(p.whatsapp, msgPadrao) %>">Falar no WhatsApp</a>
+    </div>
+  </div>
+  <% if (capa) { %>
+    <a class="capa-legenda" href="/imoveis/<%= capa.ref %>"><%= capa.titulo %>, <%= capa.condominio || capa.bairro %></a>
+  <% } %>
+</section>
+<% } %>
+
+<section class="faixa-busca">
+  <div class="largura">
+    <%- include('partials/busca') %>
+  </div>
+</section>
+
+<main>
+  <section class="secao largura" aria-labelledby="t-destaques">
+    <div class="secao-cabeca">
+      <h2 id="t-destaques">Imóveis selecionados</h2>
+      <a class="link-seta" href="/imoveis">Ver todos os <%= total %> imóveis</a>
+    </div>
+    <div class="grade-imoveis">
+      <% destaques.forEach(i => { %><%- include('partials/card', { i }) %><% }) %>
+    </div>
+  </section>
+
+  <section class="secao-escura" id="encontro" aria-labelledby="t-encontro">
+    <div class="largura encontro">
+      <div class="encontro-texto">
+        <h2 id="t-encontro">Não encontrou o imóvel ideal?</h2>
+        <p>Conte o que você procura e eu faço a busca por você, inclusive entre imóveis que não estão anunciados.</p>
+        <p class="encontro-sigilo">Parte das melhores casas de Cuiabá é vendida com discrição, sem anúncio público. Se você procura algo específico, ou quer vender o seu imóvel sem exposição, fale comigo diretamente.</p>
+      </div>
+      <form class="encontro-form" data-whats="<%= p.whatsapp %>" data-nome="<%= nomes[0] %>">
+        <label class="campo">
+          <span>Seu nome</span>
+          <input name="nome" required autocomplete="name">
+        </label>
+        <div class="linha-2">
+          <label class="campo">
+            <span>Tipo de imóvel</span>
+            <select name="tipo"><option>Casa em condomínio</option><option>Apartamento</option><option>Terreno em condomínio</option><option>Ainda não sei</option></select>
+          </label>
+          <label class="campo">
+            <span>Investimento até</span>
+            <select name="valor"><option>R$ 2 milhões</option><option>R$ 3 milhões</option><option selected>R$ 5 milhões</option><option>R$ 8 milhões</option><option>Acima de R$ 8 milhões</option></select>
+          </label>
+        </div>
+        <label class="campo">
+          <span>Bairros ou condomínios de interesse</span>
+          <input name="locais" placeholder="Ex.: Florais, Alphaville, Goiabeiras">
+        </label>
+        <label class="campo">
+          <span>O que não pode faltar</span>
+          <textarea name="detalhes" rows="3" placeholder="Ex.: 4 suítes, piscina, escritório, casa térrea"></textarea>
+        </label>
+        <button class="botao botao-ipe" type="submit">Enviar pelo WhatsApp</button>
+        <p class="nota">Sua mensagem abre no WhatsApp já escrita. Você revisa antes de enviar.</p>
+      </form>
+    </div>
+  </section>
+
+  <section class="secao largura sobre" id="sobre" aria-labelledby="t-sobre">
+    <figure class="sobre-foto">
+      <% if (p.foto) { %>
+        <img src="/fotos/<%= p.foto %>-p.webp" alt="Foto de <%= p.nome %>" loading="lazy">
+      <% } else { %>
+        <img src="/static/img/retrato-exemplo.svg" alt="Espaço para a foto de <%= p.nome %>" loading="lazy">
+      <% } %>
+    </figure>
+    <div class="sobre-texto">
+      <h2 id="t-sobre">Sobre <%= nomes[0] %></h2>
+      <% (p.bio || '').split(/\n+/).forEach(par => { %><p><%= par %></p><% }) %>
+      <% if (p.creci) { %><p class="suave"><%= p.creci %></p><% } %>
+      <% if (p.google && p.google.nota && p.google.total) { %>
+        <a class="google" href="<%= p.google.link || '#' %>" target="_blank" rel="noopener">
+          <span class="google-nota"><%= p.google.nota %></span>
+          <span>de 5 no Google<br><span class="suave"><%= p.google.total %> avaliações</span></span>
+        </a>
+      <% } %>
+    </div>
+  </section>
+
+  <% if (p.faq && p.faq.length) { %>
+  <section class="secao largura perguntas" id="perguntas" aria-labelledby="t-perguntas">
+    <h2 id="t-perguntas">Perguntas frequentes</h2>
+    <div>
+      <% p.faq.forEach(f => { %>
+        <details>
+          <summary><%= f.pergunta %></summary>
+          <p><%= f.resposta %></p>
+        </details>
+      <% }) %>
+    </div>
+  </section>
+  <% } %>
+</main>
+<%- include('partials/foot') %>

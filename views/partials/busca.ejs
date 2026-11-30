@@ -1,0 +1,33 @@
+<form class="busca" method="get" action="/imoveis" role="search">
+  <label class="campo">
+    <span>Tipo</span>
+    <select name="tipo">
+      <option value="">Todos</option>
+      <% tipos.forEach(t => { %><option <%= filtro.tipo === t ? 'selected' : '' %>><%= t %></option><% }) %>
+    </select>
+  </label>
+  <label class="campo">
+    <span>Condomínio ou bairro</span>
+    <select name="local">
+      <option value="">Todos</option>
+      <% locais.forEach(l => { %><option value="<%= l.valor %>" <%= filtro.local === l.valor ? 'selected' : '' %>><%= l.nome %></option><% }) %>
+    </select>
+  </label>
+  <label class="campo">
+    <span>Até</span>
+    <select name="precoMax">
+      <option value="">Qualquer valor</option>
+      <% [[1500000,'R$ 1,5 milhão'],[3000000,'R$ 3 milhões'],[5000000,'R$ 5 milhões'],[8000000,'R$ 8 milhões'],[15000000,'R$ 15 milhões']].forEach(([v,t]) => { %>
+        <option value="<%= v %>" <%= filtro.precoMax == v ? 'selected' : '' %>><%= t %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label class="campo">
+    <span>Suítes</span>
+    <select name="suites">
+      <option value="">Qualquer</option>
+      <% [2,3,4,5].forEach(s => { %><option value="<%= s %>" <%= filtro.suites == s ? 'selected' : '' %>><%= s %> ou mais</option><% }) %>
+    </select>
+  </label>
+  <button class="botao" type="submit">Buscar imóveis</button>
+</form>

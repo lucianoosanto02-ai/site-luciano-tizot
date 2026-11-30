@@ -1,0 +1,9 @@
+<%- include('_topo', { semMenu: true, titulo: 'Entrar' }) %>
+<form class="caixa-entrar" method="post" action="/painel/entrar">
+  <h1>Entrar no painel</h1>
+  <p class="suave">Área para cadastrar e editar os imóveis do site.</p>
+  <% if (erro) { %><p class="alerta alerta-erro" role="alert"><%= erro %></p><% } %>
+  <label class="campo"><span>Senha</span><input type="password" name="senha" required autofocus autocomplete="current-password"></label>
+  <button class="botao botao-cheio" type="submit">Entrar</button>
+</form>
+<%- include('_rodape') %>
