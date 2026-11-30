@@ -2,7 +2,7 @@
 // O painel e o servidor MCP usam estas mesmas funções, então se comportam igual.
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
-import { unlink } from 'node:fs/promises';
+import { unlink, readdir, access } from 'node:fs/promises';
 import sharp from 'sharp';
 import { apenasDigitos, proximaRef, slug, TIPOS, STATUS } from './util.js';
 
@@ -62,7 +62,18 @@ export function criarServicos (store) {
   }
 
   // ---------- Fotos ----------
-  // Cada foto vira duas versões leves: grande (2000px) e miniatura (900px)
+  // Cada foto vira três versões leves em WebP: grande (2000px), média (1400px, celulares) e miniatura (900px).
+  // O navegador escolhe a menor que fica nítida na tela do cliente (srcset), então a página abre rápido.
+  const TAMANHOS = [
+    { sufixo: '', lado: 2000, qualidade: 78 },
+    { sufixo: '-m', lado: 1400, qualidade: 76 },
+    { sufixo: '-p', lado: 900, qualidade: 72 },
+  ];
+  const gravarVersao = (img, id, { sufixo, lado, qualidade }) =>
+    img.clone().resize({ width: lado, height: lado, fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: qualidade, effort: 5, smartSubsample: true })
+      .toFile(join(store.pastaFotos, `${id}${sufixo}.webp`));
+
   async function salvarFoto (buffer, prefixo = 'foto') {
     let base;
     try {
@@ -72,21 +83,36 @@ export function criarServicos (store) {
       throw new ErroDeUso('O arquivo enviado não é uma imagem válida.');
     }
     const id = `${slug(prefixo) || 'foto'}-${randomBytes(4).toString('hex')}`;
-    await base.clone().resize({ width: 2000, height: 2000, fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 80 }).toFile(join(store.pastaFotos, `${id}.webp`));
-    await base.clone().resize({ width: 900, height: 900, fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 74 }).toFile(join(store.pastaFotos, `${id}-p.webp`));
+    try {
+      for (const t of TAMANHOS) await gravarVersao(base, id, t);
+    } catch {
+      await apagarFoto(id);
+      // Ex.: fotos HEIC do iPhone, que a hospedagem não sabe abrir
+      throw new ErroDeUso('Não consegui abrir essa foto. Envie em JPG, PNG ou WebP (fotos HEIC do iPhone: exporte como JPG).');
+    }
     return id;
   }
 
   async function apagarFoto (id) {
     if (!/^[a-z0-9-]+$/.test(id)) return;
-    for (const f of [`${id}.webp`, `${id}-p.webp`]) await unlink(join(store.pastaFotos, f)).catch(() => {});
+    for (const t of TAMANHOS) await unlink(join(store.pastaFotos, `${id}${t.sufixo}.webp`)).catch(() => {});
+  }
+
+  // Fotos enviadas antes da versão média existir: cria a versão média que faltar
+  async function completarTamanhos () {
+    const arquivos = await readdir(store.pastaFotos).catch(() => []);
+    for (const nome of arquivos) {
+      if (!nome.endsWith('.webp') || /-(p|m)\.webp$/.test(nome)) continue;
+      const id = nome.slice(0, -5);
+      const existe = await access(join(store.pastaFotos, `${id}-m.webp`)).then(() => true, () => false);
+      if (!existe) await gravarVersao(sharp(join(store.pastaFotos, nome)), id, TAMANHOS[1]).catch(() => {});
+    }
   }
 
   return {
     salvarFoto,
     apagarFoto,
+    completarTamanhos,
 
     async listar ({ status, tipo, texto: busca } = {}) {
       const q = slug(busca);

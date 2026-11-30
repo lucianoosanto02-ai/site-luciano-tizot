@@ -11,12 +11,12 @@
   <% if (i.fotos.length) { %>
   <section class="galeria largura" aria-label="Fotos do imóvel">
     <button class="galeria-principal" type="button" data-abrir="0">
-      <img src="/fotos/<%= i.fotos[0] %>.webp" alt="<%= i.titulo %>, foto 1" fetchpriority="high">
+      <img src="/fotos/<%= i.fotos[0] %>.webp" srcset="<%= fotoSrcset(i.fotos[0]) %>" sizes="(min-width: 900px) 66vw, 100vw" alt="<%= i.titulo %>, foto 1" fetchpriority="high" decoding="async">
     </button>
     <% if (i.fotos.length > 1) { %>
     <div class="galeria-lado">
       <% i.fotos.slice(1, 3).forEach((f, n) => { %>
-        <button type="button" data-abrir="<%= n + 1 %>"><img src="/fotos/<%= f %>-p.webp" alt="<%= i.titulo %>, foto <%= n + 2 %>" loading="lazy"></button>
+        <button type="button" data-abrir="<%= n + 1 %>"><img src="/fotos/<%= f %>-p.webp" alt="<%= i.titulo %>, foto <%= n + 2 %>" loading="lazy" decoding="async"></button>
       <% }) %>
     </div>
     <% } %>
@@ -64,7 +64,7 @@
         <div class="video"><iframe src="<%= video %>" title="Vídeo de <%= i.titulo %>" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
       <% } %>
 
-      <% if (i.tipo !== 'Terreno' || i.preco) { %>
+      <% if (Number(i.preco) > 0) { %>
       <section class="simulador" aria-labelledby="t-sim" data-preco="<%= i.preco %>">
         <h2 id="t-sim">Simule o financiamento</h2>
         <div class="simulador-campos">
