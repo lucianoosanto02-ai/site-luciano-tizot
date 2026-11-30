@@ -38,6 +38,8 @@ export async function construirApp ({
   app.decorate('store', store);
   app.decorate('senhaAdmin', senhaAdmin);
   app.decorate('servicos', criarServicos(store));
+  // Em segundo plano, sem atrasar a abertura do site
+  app.servicos.completarTamanhos().catch((err) => app.log.warn(err, 'não consegui completar os tamanhos das fotos'));
   app.decorate('tokenMcp', tokenMcp);
 
   await app.register(fastifyCookie, { secret: segredoCookie });

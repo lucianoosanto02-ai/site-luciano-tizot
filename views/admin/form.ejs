@@ -13,7 +13,7 @@
     <div class="linha-3">
       <label class="campo"><span>Tipo</span><select name="tipo"><% TIPOS.forEach(t => { %><option <%= i.tipo===t?'selected':'' %>><%= t %></option><% }) %></select></label>
       <label class="campo"><span>Situação</span><select name="status"><% Object.entries(STATUS).forEach(([k,v]) => { %><option value="<%= k %>" <%= i.status===k?'selected':'' %>><%= v %></option><% }) %></select></label>
-      <label class="campo"><span>Preço (R$)</span><input name="preco" required inputmode="numeric" value="<%= i.preco ? Number(i.preco).toLocaleString('pt-BR') : '' %>" placeholder="Ex.: 4.900.000"></label>
+      <label class="campo"><span>Preço (R$)</span><input name="preco" inputmode="numeric" value="<%= i.preco ? Number(i.preco).toLocaleString('pt-BR') : '' %>" placeholder="Ex.: 4.900.000 (vazio = Sob consulta)"></label>
     </div>
     <div class="linha-3">
       <label class="campo"><span>Condomínio</span><input name="condominio" list="lista-condominios" value="<%= i.condominio || '' %>" placeholder="Ex.: Florais Itália"></label>

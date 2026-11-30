@@ -13,11 +13,13 @@ export function slug (texto) {
 export const apenasDigitos = (s) => String(s ?? '').replace(/\D/g, '');
 
 const reais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
-export const formatarPreco = (v) => reais.format(Number(v) || 0);
+// Preço 0 (ou vazio) aparece como "Sob consulta"
+export const formatarPreco = (v) => (Number(v) > 0 ? reais.format(Number(v)) : 'Sob consulta');
 
 // "R$ 4,9 mi" para os cartões
 export function precoCurto (v) {
   const n = Number(v) || 0;
+  if (n <= 0) return 'Sob consulta';
   if (n >= 1_000_000) return `R$ ${(n / 1_000_000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} mi`;
   if (n >= 1_000) return `R$ ${Math.round(n / 1_000).toLocaleString('pt-BR')} mil`;
   return formatarPreco(n);
@@ -46,3 +48,6 @@ export function proximaRef (imoveis) {
 }
 
 export const publico = (i) => i.status !== 'vendido' && i.publicado !== false;
+
+// Lista de tamanhos da foto para o navegador escolher (srcset)
+export const fotoSrcset = (id) => `/fotos/${id}-p.webp 900w, /fotos/${id}-m.webp 1400w, /fotos/${id}.webp 2000w`;

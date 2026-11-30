@@ -8,7 +8,7 @@
 <% if (p.capa) { %>
 <section class="capa capa-retrato">
   <div class="capa-retrato-foto">
-    <img src="/fotos/<%= p.capa %>.webp" alt="<%= p.nome %>" fetchpriority="high">
+    <img src="/fotos/<%= p.capa %>.webp" srcset="<%= fotoSrcset(p.capa) %>" sizes="(min-width: 900px) 50vw, 100vw" alt="<%= p.nome %>" fetchpriority="high" decoding="async">
   </div>
   <div class="largura capa-texto">
     <h1 class="capa-nome"><span><%= nomes[0] %></span> <span><%= nomes.slice(1).join(' ') %></span></h1>
@@ -22,7 +22,7 @@
 <% } else { %>
 <section class="capa">
   <% if (capa) { %>
-    <img class="capa-foto" src="/fotos/<%= capa.fotos[0] %>.webp" alt="<%= capa.titulo %>" fetchpriority="high">
+    <img class="capa-foto" src="/fotos/<%= capa.fotos[0] %>.webp" srcset="<%= fotoSrcset(capa.fotos[0]) %>" sizes="100vw" alt="<%= capa.titulo %>" fetchpriority="high" decoding="async">
   <% } %>
   <div class="capa-veu"></div>
   <div class="largura capa-texto">
