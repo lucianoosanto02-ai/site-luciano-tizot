@@ -1,5 +1,8 @@
 // Liga o site. Para rodar no seu computador:  npm start
 import closeWithGrace from 'close-with-grace';
+
+// Lê o arquivo .env, se existir (no computador). Na hospedagem, as variáveis vêm do painel dela.
+try { process.loadEnvFile(); } catch {}
 import { construirApp } from './app.js';
 
 const senhaAdmin = process.env.SENHA_ADMIN || (process.env.NODE_ENV === 'production' ? null : 'demo123');
@@ -22,4 +25,4 @@ closeWithGrace({ delay: 10_000 }, async ({ signal, err }) => {
   await app.close();
 });
 
-await app.listen({ port: Number(process.env.PORT) || 3000, host: process.env.HOST || (process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1') });
+await app.listen({ port: Number(process.env.PORT) || 3000, host: process.env.HOST || (process.env.NODE_ENV === 'production' || process.env.PORT ? '0.0.0.0' : '127.0.0.1') });

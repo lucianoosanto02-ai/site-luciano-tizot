@@ -2,13 +2,13 @@
   "name": "site-luciano-tizot",
   "version": "1.0.0",
   "description": "Site de imóveis de alto padrão de Luciano Tizot",
-  "main": "src/server.js",
+  "main": "server.js",
   "scripts": {
-    "start": "node --env-file-if-exists=.env src/server.js",
-    "dev": "node --env-file-if-exists=.env --watch src/server.js",
+    "start": "node server.js",
+    "dev": "node --watch server.js",
     "test": "node --test",
     "exemplos": "node scripts/gerar-exemplos.js",
-    "mcp": "node --env-file-if-exists=.env src/mcp-local.js"
+    "mcp": "node src/mcp-local.js"
   },
   "keywords": [],
   "author": "",
@@ -28,6 +28,6 @@
   },
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=20.12"
   }
 }
