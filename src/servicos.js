@@ -2,7 +2,7 @@
 // O painel e o servidor MCP usam estas mesmas funções, então se comportam igual.
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
-import { unlink, readdir, access } from 'node:fs/promises';
+import { unlink, readdir, readFile, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { apenasDigitos, proximaRef, slug, TIPOS, STATUS } from './util.js';
 
@@ -62,16 +62,21 @@ export function criarServicos (store) {
   }
 
   // ---------- Fotos ----------
-  // Cada foto vira três versões leves em WebP: grande (2000px), média (1400px, celulares) e miniatura (900px).
-  // O navegador escolhe a menor que fica nítida na tela do cliente (srcset), então a página abre rápido.
+  // Cada foto vira três versões em WebP de alta qualidade: grande (2560px), média (1600px, celulares)
+  // e miniatura (1000px, cards). O navegador escolhe a menor que fica nítida na tela (srcset).
+  // Guardamos também uma cópia quase sem perda do arquivo enviado (-o), para poder refazer as
+  // versões no futuro sem perder qualidade.
   const TAMANHOS = [
-    { sufixo: '', lado: 2000, qualidade: 78 },
-    { sufixo: '-m', lado: 1400, qualidade: 76 },
-    { sufixo: '-p', lado: 900, qualidade: 72 },
+    { sufixo: '', lado: 2560, qualidade: 90 },
+    { sufixo: '-m', lado: 1600, qualidade: 86 },
+    { sufixo: '-p', lado: 1000, qualidade: 84 },
   ];
+  const ORIGINAL = { sufixo: '-o', lado: 4032, qualidade: 95 };
+  const VERSAO_FOTOS = '3';
   const gravarVersao = (img, id, { sufixo, lado, qualidade }) =>
-    img.clone().resize({ width: lado, height: lado, fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: qualidade, effort: 5, smartSubsample: true })
+    img.clone().resize({ width: lado, height: lado, fit: 'inside', withoutEnlargement: true, kernel: 'lanczos3' })
+      .sharpen(sufixo === '-o' ? undefined : { sigma: 0.5, m1: 0.4, m2: 1.2 })
+      .webp({ quality: qualidade, effort: 5, smartSubsample: true, preset: 'photo' })
       .toFile(join(store.pastaFotos, `${id}${sufixo}.webp`));
 
   async function salvarFoto (buffer, prefixo = 'foto') {
@@ -84,6 +89,7 @@ export function criarServicos (store) {
     }
     const id = `${slug(prefixo) || 'foto'}-${randomBytes(4).toString('hex')}`;
     try {
+      await gravarVersao(base, id, ORIGINAL);
       for (const t of TAMANHOS) await gravarVersao(base, id, t);
     } catch {
       await apagarFoto(id);
@@ -95,22 +101,66 @@ export function criarServicos (store) {
 
   async function apagarFoto (id) {
     if (!/^[a-z0-9-]+$/.test(id)) return;
-    for (const t of TAMANHOS) await unlink(join(store.pastaFotos, `${id}${t.sufixo}.webp`)).catch(() => {});
+    for (const t of [...TAMANHOS, ORIGINAL]) await unlink(join(store.pastaFotos, `${id}${t.sufixo}.webp`)).catch(() => {});
   }
 
-  // Fotos enviadas antes da versão média existir: cria a versão média que faltar
+  // Fotos enviadas antes desta versão: refaz a média e a miniatura com a qualidade nova,
+  // a partir da melhor cópia que existir (original guardado, senão a versão grande).
   async function completarTamanhos () {
+    const marca = join(store.pastaFotos, '.versao-fotos');
+    const atual = await readFile(marca, 'utf8').catch(() => '');
+    if (atual.trim() === VERSAO_FOTOS) return;
     const arquivos = await readdir(store.pastaFotos).catch(() => []);
     for (const nome of arquivos) {
-      if (!nome.endsWith('.webp') || /-(p|m)\.webp$/.test(nome)) continue;
+      if (!nome.endsWith('.webp') || /-(p|m|o)\.webp$/.test(nome)) continue;
       const id = nome.slice(0, -5);
-      const existe = await access(join(store.pastaFotos, `${id}-m.webp`)).then(() => true, () => false);
-      if (!existe) await gravarVersao(sharp(join(store.pastaFotos, nome)), id, TAMANHOS[1]).catch(() => {});
+      const temOriginal = arquivos.includes(`${id}-o.webp`);
+      const fonte = sharp(join(store.pastaFotos, temOriginal ? `${id}-o.webp` : nome));
+      for (const t of TAMANHOS.slice(temOriginal ? 0 : 1)) await gravarVersao(fonte, id, t).catch(() => {});
     }
+    await writeFile(marca, VERSAO_FOTOS);
+  }
+
+  // Troca fotos já publicadas por versões melhores do mesmo arquivo (ex.: o original do celular).
+  // Pasta: <pasta>/<REF>/*.jpg. Cada arquivo substitui a foto do imóvel que for visivelmente a
+  // mesma imagem (comparando miniaturas); se nenhuma for parecida, nada muda. O nome (id) não muda.
+  const assinatura = async (entrada) => sharp(entrada).rotate().resize(16, 16, { fit: 'fill' })
+    .greyscale().raw().toBuffer();
+  const distancia = (a, b) => { let s = 0; for (let k = 0; k < a.length; k++) s += (a[k] - b[k]) ** 2; return s / a.length; };
+  async function trocarPorOriginais (pasta) {
+    const refs = await readdir(pasta).catch(() => []);
+    const trocadas = [];
+    for (const ref of refs) {
+      const arquivos = (await readdir(join(pasta, ref)).catch(() => [])).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).sort();
+      if (!arquivos.length) continue;
+      const marca = join(store.pastaFotos, `.originais-${slug(ref)}-${arquivos.length}`);
+      if (await readFile(marca, 'utf8').then(() => true, () => false)) continue;
+      const imovel = (await store.listarImoveis()).find((i) => i.ref === ref.toUpperCase());
+      if (!imovel) continue;
+      const atuais = [];
+      for (const id of imovel.fotos) {
+        const sig = await assinatura(join(store.pastaFotos, `${id}.webp`)).catch(() => null);
+        if (sig) atuais.push({ id, sig });
+      }
+      for (const nome of arquivos) {
+        const buffer = await readFile(join(pasta, ref, nome));
+        const sig = await assinatura(buffer).catch(() => null);
+        if (!sig) continue;
+        const melhor = atuais.map((f) => ({ ...f, d: distancia(sig, f.sig) })).sort((x, y) => x.d - y.d)[0];
+        if (!melhor || melhor.d > 120 || trocadas.includes(melhor.id)) continue; // não é a mesma foto
+        const base = sharp(buffer).rotate();
+        await gravarVersao(base, melhor.id, ORIGINAL);
+        for (const t of TAMANHOS) await gravarVersao(base, melhor.id, t);
+        trocadas.push(melhor.id);
+      }
+      await writeFile(marca, `${trocadas.length}`);
+    }
+    return trocadas;
   }
 
   return {
     salvarFoto,
+    trocarPorOriginais,
     apagarFoto,
     completarTamanhos,
 

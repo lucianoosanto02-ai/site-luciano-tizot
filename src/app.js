@@ -39,7 +39,10 @@ export async function construirApp ({
   app.decorate('senhaAdmin', senhaAdmin);
   app.decorate('servicos', criarServicos(store));
   // Em segundo plano, sem atrasar a abertura do site
-  app.servicos.completarTamanhos().catch((err) => app.log.warn(err, 'não consegui completar os tamanhos das fotos'));
+  app.servicos.completarTamanhos()
+    .then(() => app.servicos.trocarPorOriginais(fileURLToPath(new URL('../fotos-originais/', import.meta.url))))
+    .then((trocadas) => { if (trocadas.length) app.log.info(`${trocadas.length} fotos trocadas pelos originais`); })
+    .catch((err) => app.log.warn(err, 'não consegui atualizar as fotos'));
   app.decorate('tokenMcp', tokenMcp);
 
   await app.register(fastifyCookie, { secret: segredoCookie });

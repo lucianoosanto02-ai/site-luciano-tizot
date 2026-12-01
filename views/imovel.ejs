@@ -10,13 +10,13 @@
 
   <% if (i.fotos.length) { %>
   <section class="galeria largura" aria-label="Fotos do imóvel">
-    <button class="galeria-principal" type="button" data-abrir="0">
+    <button class="galeria-principal foto-inteira" type="button" data-abrir="0" style="--fundo: url('/fotos/<%= i.fotos[0] %>-p.webp')">
       <img src="/fotos/<%= i.fotos[0] %>.webp" srcset="<%= fotoSrcset(i.fotos[0]) %>" sizes="(min-width: 900px) 66vw, 100vw" alt="<%= i.titulo %>, foto 1" fetchpriority="high" decoding="async">
     </button>
     <% if (i.fotos.length > 1) { %>
     <div class="galeria-lado">
       <% i.fotos.slice(1, 3).forEach((f, n) => { %>
-        <button type="button" data-abrir="<%= n + 1 %>"><img src="/fotos/<%= f %>-p.webp" alt="<%= i.titulo %>, foto <%= n + 2 %>" loading="lazy" decoding="async"></button>
+        <button class="foto-inteira" type="button" data-abrir="<%= n + 1 %>" style="--fundo: url('/fotos/<%= f %>-p.webp')"><img src="/fotos/<%= f %>-p.webp" srcset="<%= fotoSrcset(f) %>" sizes="(min-width: 900px) 34vw, 100vw" alt="<%= i.titulo %>, foto <%= n + 2 %>" loading="lazy" decoding="async"></button>
       <% }) %>
     </div>
     <% } %>

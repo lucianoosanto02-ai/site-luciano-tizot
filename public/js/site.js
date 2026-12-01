@@ -12,14 +12,14 @@
     const mostrar = (n) => {
       atual = (n + fotos.length) % fotos.length;
       const u = fotos[atual];
-      // Celular baixa a versão média (1400px); telas grandes, a grande
-      img.srcset = `${u.replace(/\.webp$/, '-m.webp')} 1400w, ${u} 2000w`;
+      // Celular baixa a versão média (1600px); telas grandes, a grande
+      img.srcset = `${u.replace(/\.webp$/, '-m.webp')} 1200w, ${u} 1920w`;
       img.sizes = '100vw';
       img.src = u;
       // Já deixa a próxima foto a caminho, para trocar sem espera
       const prox = new Image();
       prox.sizes = '100vw';
-      prox.srcset = `${fotos[(atual + 1) % fotos.length].replace(/\.webp$/, '-m.webp')} 1400w, ${fotos[(atual + 1) % fotos.length]} 2000w`;
+      prox.srcset = `${fotos[(atual + 1) % fotos.length].replace(/\.webp$/, '-m.webp')} 1200w, ${fotos[(atual + 1) % fotos.length]} 1920w`;
       img.alt = `Foto ${atual + 1} de ${fotos.length}`;
       contador.textContent = `${atual + 1} / ${fotos.length}`;
     };

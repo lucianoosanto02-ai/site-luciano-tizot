@@ -50,4 +50,6 @@ export function proximaRef (imoveis) {
 export const publico = (i) => i.status !== 'vendido' && i.publicado !== false;
 
 // Lista de tamanhos da foto para o navegador escolher (srcset)
-export const fotoSrcset = (id) => `/fotos/${id}-p.webp 900w, /fotos/${id}-m.webp 1400w, /fotos/${id}.webp 2000w`;
+// Larguras contadas como se a foto fosse vertical (3:4), o caso mais comum de celular:
+// assim o navegador nunca escolhe uma versão menor do que a tela precisa.
+export const fotoSrcset = (id) => `/fotos/${id}-p.webp 750w, /fotos/${id}-m.webp 1200w, /fotos/${id}.webp 1920w`;

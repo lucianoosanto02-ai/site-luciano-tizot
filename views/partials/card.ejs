@@ -1,7 +1,7 @@
 <article class="imovel-card" data-tipo="<%= i.tipo %>" data-local="<%= slug(i.condominio) %> <%= slug(i.bairro) %> <%= slug(i.cidade) %>" data-preco="<%= i.preco %>" data-suites="<%= i.suites %>">
-  <a class="imovel-card-foto" href="/imoveis/<%= i.ref %>" tabindex="-1" aria-hidden="true">
+  <a class="imovel-card-foto<%= i.fotos[0] ? ' foto-inteira' : '' %>" href="/imoveis/<%= i.ref %>" tabindex="-1" aria-hidden="true"<% if (i.fotos[0]) { %> style="--fundo: url('/fotos/<%= i.fotos[0] %>-p.webp')"<% } %>>
     <% if (i.fotos[0]) { %>
-      <img src="/fotos/<%= i.fotos[0] %>-p.webp" alt="" loading="lazy" decoding="async" width="900" height="620">
+      <img src="/fotos/<%= i.fotos[0] %>-p.webp" srcset="<%= fotoSrcset(i.fotos[0]) %>" sizes="(min-width: 1100px) 34vw, (min-width: 700px) 50vw, 100vw" alt="" loading="lazy" decoding="async">
     <% } else { %>
       <span class="sem-foto">Fotos em breve</span>
     <% } %>

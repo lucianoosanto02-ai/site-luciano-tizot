@@ -26,7 +26,7 @@ if (preco) {
 
 // Fotos do iPhone (HEIC) e fotos muito grandes: converte para JPG no próprio navegador
 // antes de enviar. Assim a hospedagem sempre recebe um formato que sabe abrir, e o envio fica leve.
-const LADO_MAX = 2400;
+const LADO_MAX = 4032;
 const ehHeic = (arq) => /heic|heif/i.test(arq.type) || /\.(heic|heif)$/i.test(arq.name);
 let conversor = null;
 
@@ -55,14 +55,16 @@ async function abrirImagem (arq) {
 }
 
 async function prepararFoto (arq) {
-  if (!ehHeic(arq) && arq.size < 4 * 1024 * 1024) return arq;
+  if (!ehHeic(arq) && arq.size < 20 * 1024 * 1024) return arq;
   const img = await abrirImagem(arq);
   const escala = Math.min(1, LADO_MAX / Math.max(img.width, img.height));
   const tela = document.createElement('canvas');
   tela.width = Math.round(img.width * escala);
   tela.height = Math.round(img.height * escala);
-  tela.getContext('2d').drawImage(img, 0, 0, tela.width, tela.height);
-  const blob = await new Promise((ok) => tela.toBlob(ok, 'image/jpeg', 0.88));
+  const ctx = tela.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, tela.width, tela.height);
+  const blob = await new Promise((ok) => tela.toBlob(ok, 'image/jpeg', 0.94));
   if (!blob) throw new Error('falha ao converter');
   return new File([blob], arq.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
 }
