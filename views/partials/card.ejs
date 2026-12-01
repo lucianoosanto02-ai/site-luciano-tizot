@@ -11,7 +11,7 @@
     <p class="imovel-card-local"><%= i.condominio || i.bairro %>, <%= i.cidade %></p>
     <h3><a href="/imoveis/<%= i.ref %>"><%= i.titulo %></a></h3>
     <p class="imovel-card-dados">
-      <% if (i.tipo !== 'Terreno') { %><span><%= plural(i.suites, 'suíte', 'suítes') %></span><% } %>
+      <% if (i.tipo !== 'Terreno' && i.suites) { %><span><%= plural(i.suites, 'suíte', 'suítes') %></span><% } %>
       <% if (i.areaConstruida) { %><span><%= formatarArea(i.areaConstruida) %> construídos</span><% } else if (i.areaTerreno) { %><span><%= formatarArea(i.areaTerreno) %> de terreno</span><% } %>
     </p>
     <p class="imovel-card-preco"><%= precoCurto(i.preco) %> <span class="ref">Ref. <%= i.ref %></span></p>

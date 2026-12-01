@@ -40,9 +40,9 @@
 
       <dl class="ficha">
         <% if (i.tipo !== 'Terreno') { %>
-          <div><dt>Suítes</dt><dd><%= i.suites %></dd></div>
-          <div><dt>Banheiros</dt><dd><%= i.banheiros %></dd></div>
-          <div><dt>Vagas</dt><dd><%= i.vagas %></dd></div>
+          <% if (i.suites) { %><div><dt>Suítes</dt><dd><%= i.suites %></dd></div><% } %>
+          <% if (i.banheiros) { %><div><dt>Banheiros</dt><dd><%= i.banheiros %></dd></div><% } %>
+          <% if (i.vagas) { %><div><dt>Vagas</dt><dd><%= i.vagas %></dd></div><% } %>
         <% } %>
         <% if (i.areaConstruida) { %><div><dt>Área construída</dt><dd><%= formatarArea(i.areaConstruida) %></dd></div><% } %>
         <% if (i.areaTerreno) { %><div><dt>Terreno</dt><dd><%= formatarArea(i.areaTerreno) %></dd></div><% } %>
