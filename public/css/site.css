@@ -207,7 +207,8 @@ p { margin: 0 0 1em; }
 .pagina-imovel { padding-top: 28px; }
 .galeria { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 6px; position: relative; height: min(70vh, 640px); }
 .galeria button { padding: 0; border: 0; border-radius: var(--raio); background: var(--superficie); cursor: zoom-in; overflow: hidden; }
-.galeria img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s ease; }
+.galeria > *, .galeria-lado > *, .galeria button { min-height: 0; min-width: 0; }
+.galeria img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .8s ease; }
 .galeria button:hover img { transform: scale(1.02); }
 .galeria-lado { display: grid; grid-template-rows: 1fr 1fr; gap: 6px; }
 .galeria .galeria-todas { position: absolute; right: 18px; bottom: 18px; cursor: pointer; background: rgba(12,12,13,.82); border-color: var(--ouro); color: var(--ouro-claro); backdrop-filter: blur(4px); }
