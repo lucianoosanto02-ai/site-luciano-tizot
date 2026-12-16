@@ -1,0 +1,17 @@
+<!-- Google tag (gtag.js) - Google Ads AW-11097427270 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-11097427270"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-11097427270');
+
+  // Conversão "Clique WhatsApp"
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    if (/wa\.me|api\.whatsapp\.com|web\.whatsapp\.com/i.test(a.href)) {
+      gtag('event', 'conversion', {'send_to': 'AW-11097427270/bPAbCLDHysodEMaa1asp'});
+    }
+  }, true);
+</script>
