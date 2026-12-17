@@ -89,3 +89,89 @@
   const ordem = document.querySelector('.busca select[name=ordem]');
   if (ordem) ordem.addEventListener('change', () => ordem.form.submit());
 })();
+
+// ---------- Mapa do condomínio com zoom (roda do mouse, botões, arrastar e pinça) ----------
+(() => {
+  document.querySelectorAll('[data-mapa-zoom]').forEach((caixa) => {
+    const area = caixa.querySelector('.mapa-zoom-area');
+    const img = area.querySelector('img');
+    let escala = 1; let x = 0; let y = 0;
+    const MAX = 6;
+    const pontos = new Map();
+    let inicioPinca = null;
+
+    const limitar = () => {
+      const w = area.clientWidth; const h = area.clientHeight;
+      const sobraX = (w * escala - w) / 2; const sobraY = (h * escala - h) / 2;
+      x = Math.min(sobraX, Math.max(-sobraX, x));
+      y = Math.min(sobraY, Math.max(-sobraY, y));
+    };
+    const aplicar = () => {
+      limitar();
+      img.style.transform = `translate(${x}px, ${y}px) scale(${escala})`;
+      caixa.classList.toggle('ampliado', escala > 1.01);
+    };
+    // Zoom mantendo fixo o ponto (px, py) relativo ao centro da área
+    const zoom = (nova, px = 0, py = 0) => {
+      nova = Math.min(MAX, Math.max(1, nova));
+      const f = nova / escala;
+      x = px - (px - x) * f; y = py - (py - y) * f;
+      escala = nova; aplicar();
+    };
+    const relativo = (cx, cy) => {
+      const r = area.getBoundingClientRect();
+      return [cx - r.left - r.width / 2, cy - r.top - r.height / 2];
+    };
+
+    area.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      zoom(escala * (e.deltaY < 0 ? 1.2 : 1 / 1.2), ...relativo(e.clientX, e.clientY));
+    }, { passive: false });
+    area.addEventListener('dblclick', (e) => zoom(escala > 1.01 ? 1 : 2.5, ...relativo(e.clientX, e.clientY)));
+
+    area.addEventListener('pointerdown', (e) => {
+      area.setPointerCapture(e.pointerId);
+      pontos.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pontos.size === 2) {
+        const [a, b] = [...pontos.values()];
+        inicioPinca = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), escala };
+      }
+    });
+    area.addEventListener('pointermove', (e) => {
+      if (!pontos.has(e.pointerId)) return;
+      const antes = pontos.get(e.pointerId);
+      pontos.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pontos.size === 2 && inicioPinca) {
+        const [a, b] = [...pontos.values()];
+        const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        zoom(inicioPinca.escala * d / inicioPinca.d, ...relativo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2));
+      } else if (pontos.size === 1 && escala > 1) {
+        x += e.clientX - antes[0]; y += e.clientY - antes[1]; aplicar();
+      }
+    });
+    const soltar = (e) => { pontos.delete(e.pointerId); if (pontos.size < 2) inicioPinca = null; };
+    area.addEventListener('pointerup', soltar);
+    area.addEventListener('pointercancel', soltar);
+
+    area.addEventListener('keydown', (e) => {
+      const passo = 60;
+      if (e.key === '+' || e.key === '=') zoom(escala * 1.3);
+      else if (e.key === '-') zoom(escala / 1.3);
+      else if (e.key === '0') zoom(1);
+      else if (e.key === 'ArrowLeft') { x += passo; aplicar(); } else if (e.key === 'ArrowRight') { x -= passo; aplicar(); } else if (e.key === 'ArrowUp') { y += passo; aplicar(); } else if (e.key === 'ArrowDown') { y -= passo; aplicar(); } else return;
+      e.preventDefault();
+    });
+
+    caixa.querySelectorAll('[data-zoom]').forEach((b) => b.addEventListener('click', () => {
+      const acao = b.dataset.zoom;
+      if (acao === 'mais') zoom(escala * 1.5);
+      else if (acao === 'menos') zoom(escala / 1.5);
+      else if (acao === 'inicio') { x = 0; y = 0; zoom(1); } else if (acao === 'tela') {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (caixa.requestFullscreen) caixa.requestFullscreen();
+        else caixa.classList.toggle('tela-cheia'); // iPhone não tem fullscreen em div
+      }
+    }));
+    document.addEventListener('fullscreenchange', () => { x = 0; y = 0; zoom(1); });
+  });
+})();

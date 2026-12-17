@@ -86,3 +86,28 @@ export function mesAno (aaaamm) {
   const m = /^(\d{4})-(\d{2})$/.exec(String(aaaamm || ''));
   return m ? `${MESES[Number(m[2]) - 1]} ${m[1]}` : '';
 }
+
+// Mapas de implantação oficiais dos condomínios (loteadora Ginco), em public/img/mapas/<arquivo>.webp.
+// "nomes" são as formas como o corretor escreve o condomínio no cadastro.
+export const MAPAS = [
+  { arquivo: 'belvedere', nome: 'Belvedere', nomes: ['belvedere', 'belvedere-i', 'belvedere-1'] },
+  { arquivo: 'belvedere-ii', nome: 'Belvedere II', nomes: ['belvedere-ii', 'belvedere-2'] },
+  { arquivo: 'florais-chapada', nome: 'Florais Chapada', nomes: ['florais-chapada', 'florais-da-chapada'] },
+  { arquivo: 'florais-cuiaba', nome: 'Florais Cuiabá', nomes: ['florais-cuiaba'] },
+  { arquivo: 'florais-da-mata', nome: 'Florais da Mata', nomes: ['florais-da-mata'] },
+  { arquivo: 'florais-do-parque', nome: 'Florais do Parque', nomes: ['florais-do-parque'] },
+  { arquivo: 'florais-dos-lagos', nome: 'Florais dos Lagos', nomes: ['florais-dos-lagos'] },
+  { arquivo: 'florais-do-valle', nome: 'Florais do Valle', nomes: ['florais-do-valle', 'florais-do-vale'] },
+  { arquivo: 'florais-esmeralda', nome: 'Florais Esmeralda', nomes: ['florais-esmeralda'] },
+  { arquivo: 'florais-safira', nome: 'Florais Safira', nomes: ['florais-safira'] },
+  { arquivo: 'primor-das-torres', nome: 'Primor das Torres', nomes: ['primor-das-torres'] },
+  { arquivo: 'supremo-italia', nome: 'Supremo Itália', nomes: ['supremo-italia', 'supremo'] },
+  { arquivo: 'villa-jardim', nome: 'Villa Jardim', nomes: ['villa-jardim', 'vila-jardim'] },
+];
+
+// Acha o mapa pelo nome do condomínio ("Belvedere I", "Condomínio Florais do Valle"...)
+export function mapaCondominio (nome) {
+  const s = slug(nome).replace(/^(condominio|residencial)-/, '');
+  if (!s) return null;
+  return MAPAS.find((m) => m.nomes.includes(s)) || null;
+}

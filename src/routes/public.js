@@ -1,5 +1,5 @@
 // Páginas que os clientes veem.
-import { slug, publico, TIPOS, ORDENS, SIGILO } from '../util.js';
+import { slug, publico, TIPOS, ORDENS, SIGILO, MAPAS, mapaCondominio } from '../util.js';
 
 const ordenar = (a, b) =>
   (b.destaque === true) - (a.destaque === true) || String(b.criadoEm).localeCompare(String(a.criadoEm));
@@ -111,12 +111,22 @@ export default async function rotasPublicas (app) {
 
   app.get('/condominios/:local', async (req, reply) => {
     const todos = (await store.listarImoveis()).filter(publico);
-    const lista = todos.filter((i) => slug(i.condominio) === req.params.local || slug(i.bairro) === req.params.local).sort(ordenar);
-    if (!lista.length) return reply.callNotFound();
-    const nome = slug(lista[0].condominio) === req.params.local ? lista[0].condominio : lista[0].bairro;
+    const local = req.params.local;
+    const mapa = mapaCondominio(local);
+    // O mesmo condomínio pode estar escrito de jeitos diferentes ("Belvedere" e "Belvedere I")
+    const lista = todos.filter((i) => slug(i.condominio) === local || slug(i.bairro) === local ||
+      (mapa && mapaCondominio(i.condominio) === mapa)).sort(ordenar);
+    if (!lista.length && !mapa) return reply.callNotFound();
+    const nome = mapa ? mapa.nome : (slug(lista[0].condominio) === local ? lista[0].condominio : lista[0].bairro);
     return reply.view('condominio.ejs', {
-      perfil: req.perfil, titulo: nome, nome, cidade: lista[0].cidade, imoveis: lista,
+      perfil: req.perfil, titulo: nome, nome, cidade: lista[0]?.cidade || 'Cuiabá', imoveis: lista, mapa,
     });
+  });
+
+  app.get('/mapas', async (req, reply) => {
+    const todos = (await store.listarImoveis()).filter(publico);
+    const mapas = MAPAS.map((m) => ({ ...m, total: todos.filter((i) => mapaCondominio(i.condominio) === m).length }));
+    return reply.view('mapas.ejs', { perfil: req.perfil, titulo: 'Mapas dos condomínios', mapas });
   });
 }
 

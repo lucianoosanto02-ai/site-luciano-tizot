@@ -113,6 +113,8 @@ test('busca por código, área e ordem; mapa, custos e Seleção Privada', async
 
   const pagina = (await app.inject('/imoveis/LT-1001')).body;
   assert.match(pagina, /R\$\s1\.450/);
+  assert.match(pagina, /Mapa do condomínio/);
+  assert.match(pagina, /\/static\/img\/mapas\/belvedere\.webp/);
   assert.match(pagina, /maps\.google\.com\/maps\?q=Condom%C3%ADnio%20Belvedere/);
   assert.match((await app.inject('/imoveis/LT-1002')).body, /instagram\.com\/reel\/DfmwhizIJ48\/embed/);
 
@@ -172,4 +174,22 @@ test('negócios realizados: painel adiciona, site mostra sem valores, painel rem
   const [v] = await app.servicos.listarVendidos();
   await app.inject({ method: 'POST', url: `/painel/vendidos/excluir/${v.id}`, cookies });
   assert.equal((await app.servicos.listarVendidos()).length, 0);
+});
+
+test('mapas dos condomínios', async (t) => {
+  const app = await montar(t);
+  const lista = await app.inject({ url: '/mapas' });
+  assert.equal(lista.statusCode, 200);
+  assert.match(lista.body, /Florais Cuiabá/);
+  assert.match(lista.body, /\/static\/img\/mapas\/belvedere-ii-p\.webp/);
+  const cond = await app.inject({ url: '/condominios/florais-safira' });
+  assert.equal(cond.statusCode, 200);
+  assert.match(cond.body, /data-mapa-zoom/);
+  const img = await app.inject({ url: '/static/img/mapas/villa-jardim.webp' });
+  assert.equal(img.statusCode, 200);
+  assert.equal((await app.inject({ url: '/condominios/nao-existe-xyz' })).statusCode, 404);
+  const { mapaCondominio } = await import('../src/util.js');
+  assert.equal(mapaCondominio('Belvedere I').arquivo, 'belvedere');
+  assert.equal(mapaCondominio('Condomínio Belvedere 2').arquivo, 'belvedere-ii');
+  assert.equal(mapaCondominio('Florais Itália'), null);
 });

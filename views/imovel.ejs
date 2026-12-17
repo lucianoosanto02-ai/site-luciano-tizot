@@ -3,6 +3,7 @@
    const msgVisita = `Olá, ${primeiroNome}! Gostaria de agendar uma visita ao imóvel ${i.titulo} (Ref. ${i.ref}). Qual o melhor dia e horário?`;
    const video = videoEmbed(i.video);
    const mapa = mapaEmbed(i);
+   const planta = mapaCondominio(i.condominio);
    const lugar = i.condominio || i.bairro; %>
 <%- include('partials/head', { descricao: `${i.titulo} em ${i.condominio || i.bairro}, ${i.cidade}. ${formatarPreco(i.preco)}.`, ogImagem: i.fotos[0] ? `/fotos/${i.fotos[0]}.webp` : '' }) %>
 <main class="pagina-imovel">
@@ -101,6 +102,14 @@
         <h2 id="t-mapa">Localização</h2>
         <div class="mapa-quadro"><iframe src="<%= mapa %>" title="Mapa da região de <%= lugar %>" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
         <p class="nota">O mapa mostra a região<% if (i.condominio) { %> do condomínio<% } %>. O endereço exato é passado ao agendar a visita.</p>
+      </section>
+      <% } %>
+
+      <% if (planta) { %>
+      <section class="mapa-condominio" aria-labelledby="t-planta">
+        <h2 id="t-planta">Mapa do condomínio</h2>
+        <%- include('partials/mapa-condominio', { mapa: planta }) %>
+        <p class="nota"><a href="/condominios/<%= planta.arquivo %>">Ver todos os imóveis no <%= planta.nome %></a> · <a href="/mapas">Mapas de outros condomínios</a></p>
       </section>
       <% } %>
 
