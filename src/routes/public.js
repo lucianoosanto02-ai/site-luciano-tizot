@@ -60,8 +60,11 @@ export default async function rotasPublicas (app) {
 
   app.get('/', async (req, reply) => {
     const todos = (await store.listarImoveis()).filter(publico).sort(ordenar);
+    const vendidos = await app.servicos.listarVendidos();
     return reply.view('index.ejs', {
       perfil: req.perfil,
+      vendidos: vendidos.filter((v) => v.foto).slice(0, 8),
+      totalVendidos: vendidos.length,
       destaques: todos.slice(0, 6),
       total: todos.length,
       locais: locais(todos),
@@ -155,6 +158,12 @@ export async function rotasExtras (app) {
       throw e;
     }
     return reply.redirect(volta('alerta=ok'));
+  });
+
+  app.get('/vendidos', async (req, reply) => {
+    const vendidos = await servicos.listarVendidos();
+    if (!vendidos.length) return reply.callNotFound();
+    return reply.view('vendidos.ejs', { perfil: req.perfil, titulo: 'Negócios realizados', vendidos });
   });
 
   app.get(SIGILO.caminho, async (req, reply) => {

@@ -221,6 +221,38 @@ export function criarServidorMcp (servicos, { urlBase = '' } = {}) {
     annotations: { idempotentHint: true },
   }, seguro(async (dados) => resposta('Perfil atualizado.', await servicos.atualizarPerfil(dados))));
 
+  mcp.registerTool('listar_vendidos', {
+    title: 'Listar negócios realizados',
+    description: 'Mostra os imóveis vendidos exibidos como prova social (foto, local, mês e link do post).',
+    inputSchema: {},
+    annotations: { readOnlyHint: true },
+  }, seguro(async () => resposta('Negócios realizados.', { vendidos: await servicos.listarVendidos() })));
+
+  mcp.registerTool('adicionar_vendido', {
+    title: 'Adicionar negócio realizado',
+    description: 'Adiciona um imóvel vendido à seção "Negócios realizados" do site. Não mostra valores. ' +
+      'Não use fotos com crianças ou com o rosto de clientes sem autorização.',
+    inputSchema: {
+      foto: z.string().url().optional().describe('Link https direto da foto (ex.: og:image do post do Instagram)'),
+      base64: z.string().max(28_000_000).optional().describe('Foto em base64, se não houver link'),
+      local: z.string().max(80).describe('Condomínio ou bairro, ex.: "Belvedere II". Vazio se não souber.'),
+      data: z.string().regex(/^\d{4}-\d{2}$/).describe('Mês da venda, formato AAAA-MM'),
+      link: z.string().max(300).optional().describe('Link do post no Instagram'),
+      tipo: z.string().max(40).optional().describe('Ex.: Casa, Apartamento'),
+    },
+  }, seguro(async ({ foto, base64, ...dados }) => {
+    if (!foto === !base64) throw new ErroDeUso('Envie a foto por link ou por base64, apenas um dos dois.');
+    const buffer = foto ? await baixarImagem(foto) : Buffer.from(base64.replace(/^data:[^,]+,/, ''), 'base64');
+    const v = await servicos.adicionarVendido(dados, buffer);
+    return resposta('Negócio realizado adicionado.', v);
+  }));
+
+  mcp.registerTool('remover_vendido', {
+    title: 'Remover negócio realizado',
+    inputSchema: { id: z.string().max(20) },
+    annotations: { destructiveHint: true },
+  }, seguro(async ({ id }) => resposta('Removido.', await servicos.removerVendido(id))));
+
   mcp.registerTool('listar_alertas', {
     title: 'Listar pedidos de alerta',
     description: 'Mostra os visitantes que pediram pelo site para ser avisados de novos imóveis (nome, WhatsApp e o que procuram).',

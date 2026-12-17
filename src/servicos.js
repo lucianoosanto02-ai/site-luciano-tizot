@@ -206,6 +206,35 @@ export function criarServicos (store) {
 
     listarAlertas: () => store.listarAlertas(),
 
+    // ---------- Negócios realizados (imóveis vendidos, prova social) ----------
+    // Lista à parte dos imóveis à venda: só foto, local, mês e o link do post do Instagram. Sem valores.
+    async listarVendidos () {
+      return (await store.listarVendidos()).sort((a, b) => String(b.data).localeCompare(String(a.data)));
+    },
+
+    async adicionarVendido (d, buffer) {
+      const data = /^\d{4}-(0[1-9]|1[0-2])$/.test(String(d.data || '')) ? d.data : '';
+      const link = texto(d.link, 300);
+      if (link && !/^https:\/\//.test(link)) throw new ErroDeUso('Use um link https.');
+      const lista = await store.listarVendidos();
+      if (link && lista.some((v) => v.link === link)) throw new ErroDeUso('Esse post já está na lista de vendidos.');
+      if (lista.length >= 200) throw new ErroDeUso('Limite de 200 vendidos atingido.');
+      const foto = buffer ? await salvarFoto(buffer, 'vendido') : null;
+      const vendido = { id: randomBytes(5).toString('hex'), foto, local: texto(d.local, 80), tipo: texto(d.tipo, 40), data, link, criadoEm: new Date().toISOString() };
+      lista.push(vendido);
+      await store.salvarVendidos(lista);
+      return vendido;
+    },
+
+    async removerVendido (id) {
+      const lista = await store.listarVendidos();
+      const v = lista.find((x) => x.id === id);
+      if (!v) throw new ErroDeUso('Vendido não encontrado.');
+      if (v.foto) await apagarFoto(v.foto);
+      await store.salvarVendidos(lista.filter((x) => x.id !== id));
+      return v;
+    },
+
     async excluirAlerta (id) {
       const lista = await store.listarAlertas();
       await store.salvarAlertas(lista.filter((a) => a.id !== id));

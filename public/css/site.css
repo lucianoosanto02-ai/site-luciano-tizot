@@ -431,3 +431,16 @@ a.selo:hover { border-color: var(--ouro-escuro); }
 .video-cliente .video-vertical { max-width: none; aspect-ratio: 9 / 17; background: var(--superficie); }
 .video-cliente figcaption { margin-top: 10px; font-size: .9rem; color: var(--suave); }
 @media (max-width: 600px) { .videos-clientes { grid-auto-flow: column; grid-auto-columns: 78%; grid-template-columns: none; overflow-x: auto; scroll-snap-type: x mandatory; } .video-cliente { scroll-snap-align: start; } }
+
+/* ---------- Negócios realizados ---------- */
+.confianca-vendidos { margin-top: 56px; align-items: end; }
+.confianca-vendidos .confianca-sub { margin: 0; }
+.grade-vendidos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.vendido { margin: 0; }
+.vendido-foto { display: block; position: relative; }
+.vendido img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--raio); filter: saturate(.9); transition: filter .2s; }
+.vendido-foto:hover img { filter: saturate(1.05); }
+.vendido-selo { position: absolute; top: 10px; left: 10px; background: var(--ouro); color: var(--fundo); font-size: .66rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
+.vendido figcaption { margin-top: 10px; font-size: .88rem; }
+.pagina .grade-vendidos { margin-top: 32px; }
+@media (max-width: 860px) { .grade-vendidos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

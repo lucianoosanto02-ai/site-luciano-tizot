@@ -79,3 +79,10 @@ export const ORDENS = {
   'maior-preco': 'Maior preço',
   'maior-area': 'Maior área',
 };
+
+// "2026-12" -> "dez. 2026"
+const MESES = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
+export function mesAno (aaaamm) {
+  const m = /^(\d{4})-(\d{2})$/.exec(String(aaaamm || ''));
+  return m ? `${MESES[Number(m[2]) - 1]} ${m[1]}` : '';
+}

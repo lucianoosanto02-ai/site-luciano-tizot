@@ -1,0 +1,14 @@
+<%- include('partials/head', { descricao: `Imóveis de alto padrão vendidos por ${perfil.nome} em condomínios de ${perfil.cidade || 'Cuiabá'}.` }) %>
+<main class="largura pagina">
+  <p class="sobretitulo">Prova de trabalho</p>
+  <h1 class="pagina-titulo">Negócios realizados</h1>
+  <p class="suave" style="max-width:60ch">Algumas das casas que vendi e das famílias que acompanhei até a entrega das chaves. Valores e nomes ficam em sigilo.</p>
+  <div class="grade-vendidos">
+    <% vendidos.filter(v => v.foto).forEach(v => { %><%- include('partials/vendido', { v }) %><% }) %>
+  </div>
+  <div class="vazio">
+    <p>Quer vender o seu imóvel com a mesma condução?</p>
+    <a class="botao" href="<%= SIGILO.caminho %>#vender">Falar sobre a venda do meu imóvel</a>
+  </div>
+</main>
+<%- include('partials/foot') %>

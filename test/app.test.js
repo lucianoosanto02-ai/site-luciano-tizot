@@ -154,3 +154,22 @@ test('depoimentos e CRECI aparecem na página inicial', async (t) => {
   assert.match(home, /Fernanda e Sérgio, Belvedere I/);
   assert.doesNotMatch(home, /nao-e-video/);
 });
+
+test('negócios realizados: painel adiciona, site mostra sem valores, painel remove', async (t) => {
+  const app = await montar(t);
+  const sessao = await entrar(app);
+  const cookies = { sessao: sessao.value };
+  assert.equal((await app.inject('/vendidos')).statusCode, 404);
+  const foto = await sharp({ create: { width: 800, height: 800, channels: 3, background: '#556677' } }).jpeg().toBuffer();
+  const { payload, headers } = multipart([['local', 'Belvedere II'], ['data', '2026-12'], ['link', 'https://www.instagram.com/reel/Dg51KvaMqzL/']],
+    [{ campo: 'foto', nome: 'v.jpg', dados: foto }]);
+  assert.equal((await app.inject({ method: 'POST', url: '/painel/vendidos', payload, headers, cookies })).statusCode, 302);
+  const home = (await app.inject('/')).body;
+  assert.match(home, /Negócios realizados/);
+  assert.match(home, /Belvedere II/);
+  assert.match(home, /dez\. 2026/);
+  assert.equal((await app.inject('/vendidos')).statusCode, 200);
+  const [v] = await app.servicos.listarVendidos();
+  await app.inject({ method: 'POST', url: `/painel/vendidos/excluir/${v.id}`, cookies });
+  assert.equal((await app.servicos.listarVendidos()).length, 0);
+});

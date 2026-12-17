@@ -82,6 +82,15 @@
         <span>Imóveis comprados e vendidos com sigilo, sem anúncio público.</span>
       </a>
     </div>
+    <% if (vendidos.length) { %>
+      <div class="secao-cabeca confianca-vendidos">
+        <h3 class="confianca-sub">Negócios realizados</h3>
+        <% if (totalVendidos > vendidos.length) { %><a class="link-seta" href="/vendidos">Ver todos</a><% } %>
+      </div>
+      <div class="grade-vendidos">
+        <% vendidos.forEach(v => { %><%- include('partials/vendido', { v }) %><% }) %>
+      </div>
+    <% } %>
     <% const videos = (p.videos || []).map(v => ({ ...v, e: videoEmbed(v.link) })).filter(v => v.e); %>
     <% if (videos.length) { %>
       <h3 class="confianca-sub">Histórias de clientes</h3>

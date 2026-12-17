@@ -152,6 +152,30 @@ export default async function rotasAdmin (app) {
     return irPara(reply, '/painel/alertas', 'Pedido removido.');
   });
 
+  // ---------- Negócios realizados ----------
+  app.get('/vendidos', async (req, reply) =>
+    reply.view('admin/vendidos.ejs', { perfil: req.perfil, titulo: 'Vendidos', vendidos: await servicos.listarVendidos(), msg: req.query.msg }));
+
+  app.post('/vendidos', async (req, reply) => {
+    // A foto vem crua (sem passar por salvarFoto aqui) para o serviço gravar só se o resto estiver certo
+    const campos = {};
+    let buffer = null;
+    for await (const parte of req.parts()) {
+      if (parte.type === 'file') {
+        const b = await parte.toBuffer();
+        if (parte.filename && /^image\//.test(parte.mimetype) && b.length) buffer = b;
+      } else campos[parte.fieldname] = parte.value;
+    }
+    if (!buffer) return irPara(reply, '/painel/vendidos', 'Escolha uma foto.');
+    await servicos.adicionarVendido(campos, buffer);
+    return irPara(reply, '/painel/vendidos', 'Vendido adicionado.');
+  });
+
+  app.post('/vendidos/excluir/:id', async (req, reply) => {
+    await servicos.removerVendido(req.params.id).catch(() => {});
+    return irPara(reply, '/painel/vendidos', 'Vendido removido.');
+  });
+
   // ---------- Perfil do corretor ----------
   app.get('/perfil', async (req, reply) =>
     reply.view('admin/perfil.ejs', { perfil: req.perfil, titulo: 'Meus dados', msg: req.query.msg }));
