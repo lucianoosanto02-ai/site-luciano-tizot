@@ -492,3 +492,4 @@ a.selo:hover { border-color: var(--ouro-escuro); }
 .conheco-mapas span { position: absolute; z-index: 1; left: 1rem; bottom: .9rem; font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; color: #fff; }
 .conheco-mapas small { display: block; font-family: 'Jost', sans-serif; font-size: .66rem; letter-spacing: .25em; color: #CFA24A; text-transform: uppercase; }
 @media (max-width: 900px) { .conheco { grid-template-columns: 1fr; gap: 2rem; } }
+.conheco-mapas a.sem-mapa { background: radial-gradient(circle at 70% 20%, rgba(207,162,74,.14), transparent 55%), repeating-linear-gradient(135deg, rgba(207,162,74,.05) 0 1px, transparent 1px 18px), #101114; }
