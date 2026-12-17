@@ -1,7 +1,9 @@
 <% const i = imovel; const p = perfil; const primeiroNome = (p.nome || '').split(' ')[0];
    const msgInteresse = `Olá, ${primeiroNome}! Tenho interesse no imóvel ${i.titulo} (Ref. ${i.ref}).`;
    const msgVisita = `Olá, ${primeiroNome}! Gostaria de agendar uma visita ao imóvel ${i.titulo} (Ref. ${i.ref}). Qual o melhor dia e horário?`;
-   const video = videoEmbed(i.video); %>
+   const video = videoEmbed(i.video);
+   const mapa = mapaEmbed(i);
+   const lugar = i.condominio || i.bairro; %>
 <%- include('partials/head', { descricao: `${i.titulo} em ${i.condominio || i.bairro}, ${i.cidade}. ${formatarPreco(i.preco)}.`, ogImagem: i.fotos[0] ? `/fotos/${i.fotos[0]}.webp` : '' }) %>
 <main class="pagina-imovel">
   <div class="largura">
@@ -47,6 +49,12 @@
         <% if (i.areaConstruida) { %><div><dt>Área construída</dt><dd><%= formatarArea(i.areaConstruida) %></dd></div><% } %>
         <% if (i.areaTerreno) { %><div><dt>Terreno</dt><dd><%= formatarArea(i.areaTerreno) %></dd></div><% } %>
       </dl>
+      <% if (i.taxaCondominio || i.iptu) { %>
+      <dl class="custos">
+        <% if (i.taxaCondominio) { %><div><dt>Condomínio</dt><dd><%= formatarValor(i.taxaCondominio) %><small>/mês</small></dd></div><% } %>
+        <% if (i.iptu) { %><div><dt>IPTU</dt><dd><%= formatarValor(i.iptu) %><small>/ano</small></dd></div><% } %>
+      </dl>
+      <% } %>
 
       <div class="texto-longo">
         <% (i.descricao || '').split(/\n+/).forEach(par => { %><p><%= par %></p><% }) %>
@@ -61,7 +69,7 @@
 
       <% if (video) { %>
         <h2>Vídeo do imóvel</h2>
-        <div class="video"><iframe src="<%= video %>" title="Vídeo de <%= i.titulo %>" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+        <div class="video <%= video.vertical ? 'video-vertical' : '' %>"><iframe src="<%= video.url %>" title="Vídeo de <%= i.titulo %>" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
       <% } %>
 
       <% if (Number(i.preco) > 0) { %>
@@ -84,9 +92,37 @@
           <div><dt>Primeira parcela</dt><dd data-r="primeira"></dd></div>
           <div><dt>Última parcela</dt><dd data-r="ultima"></dd></div>
         </dl>
-        <p class="nota">Cálculo aproximado pela tabela SAC, sem seguros, taxas, ITBI e cartório. As condições reais dependem do banco e da análise de crédito.</p>
+        <p class="nota">Cálculo aproximado pela tabela SAC, sem seguros, taxas, ITBI e cartório. Os juros iniciais são só uma referência: troque pela taxa do seu banco. As condições reais dependem da análise de crédito.</p>
       </section>
       <% } %>
+
+      <% if (mapa) { %>
+      <section class="mapa" aria-labelledby="t-mapa">
+        <h2 id="t-mapa">Localização</h2>
+        <div class="mapa-quadro"><iframe src="<%= mapa %>" title="Mapa da região de <%= lugar %>" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+        <p class="nota">O mapa mostra a região<% if (i.condominio) { %> do condomínio<% } %>. O endereço exato é passado ao agendar a visita.</p>
+      </section>
+      <% } %>
+
+      <section class="perguntas-imovel" aria-labelledby="t-duvidas">
+        <h2 id="t-duvidas">Dúvidas sobre este imóvel</h2>
+        <details>
+          <summary>Este imóvel ainda está disponível?</summary>
+          <p><% if (i.status === 'reservado') { %>Ele está em negociação neste momento. Fale comigo para entrar na fila caso a negociação não avance, ou para ver opções parecidas.<% } else { %>Sim. Antes de cada visita eu confirmo a disponibilidade e as condições diretamente com o proprietário.<% } %></p>
+        </details>
+        <details>
+          <summary>Quanto custa manter este imóvel?</summary>
+          <p><% if (i.taxaCondominio || i.iptu) { %><% if (i.taxaCondominio) { %>Condomínio de <%= formatarValor(i.taxaCondominio) %> por mês. <% } %><% if (i.iptu) { %>IPTU de <%= formatarValor(i.iptu) %> por ano. <% } %>Valores informados pelo proprietário, sujeitos a reajuste.<% } else { %>Os valores de condomínio e IPTU eu passo na hora pelo WhatsApp, junto com a média de gastos com energia e manutenção.<% } %></p>
+        </details>
+        <details>
+          <summary>Posso financiar ou dar meu imóvel como parte do pagamento?</summary>
+          <p>O financiamento depende do banco e da sua análise de crédito; o simulador acima dá uma ideia das parcelas. Permuta é avaliada caso a caso com o proprietário. Me conte o que você tem em mente.</p>
+        </details>
+        <details>
+          <summary>Como agendo uma visita?</summary>
+          <p>Pelo botão "Agendar visita" ou pelo WhatsApp. Eu combino o dia e o horário com você e com o proprietário.</p>
+        </details>
+      </section>
     </div>
 
     <aside class="imovel-lateral">
@@ -101,6 +137,10 @@
         </div>
         <p class="nota">Ref. <%= i.ref %></p>
       </div>
+      <a class="caixa-sigilo" href="<%= SIGILO.caminho %>">
+        <span class="sobretitulo"><%= SIGILO.nome %></span>
+        <span>Procura algo neste perfil que não está anunciado? Conheça os imóveis vendidos com discrição.</span>
+      </a>
     </aside>
   </div>
 

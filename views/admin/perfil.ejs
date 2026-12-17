@@ -41,6 +41,14 @@
     <p class="suave">Se deixar em branco, o bloco de avaliações não aparece.</p>
   </fieldset>
   <fieldset>
+    <legend>Depoimentos de clientes (opcional)</legend>
+    <label class="campo"><span>Primeira linha: nome do cliente e, se quiser, o condomínio, separados por " - ". Linhas de baixo: o depoimento. Deixe uma linha em branco entre um depoimento e outro. Publique só com a autorização do cliente.</span>
+      <textarea name="depoimentos" rows="10" placeholder="Mariana e Paulo - Florais Itália&#10;O Luciano encontrou a nossa casa antes de ela ser anunciada..."><%= (p.depoimentos || []).map(d => `${d.nome}${d.local ? ` - ${d.local}` : ''}
+${d.texto}`).join('
+
+') %></textarea></label>
+  </fieldset>
+  <fieldset>
     <legend>Perguntas frequentes</legend>
     <label class="campo"><span>Escreva a pergunta na primeira linha e a resposta logo abaixo. Deixe uma linha em branco entre uma pergunta e outra.</span>
       <textarea name="faq" rows="12"><%= (p.faq || []).map(f => `${f.pergunta}\n${f.resposta}`).join('\n\n') %></textarea></label>

@@ -86,3 +86,67 @@ test('texto do usuário é escapado', async (t) => {
   const body = (await app.inject('/imoveis/LT-1001')).body;
   assert.doesNotMatch(body, /<script>alert/);
 });
+
+test('busca por código, área e ordem; mapa, custos e Seleção Privada', async (t) => {
+  const app = await montar(t);
+  const sessao = await entrar(app);
+  const cookies = { sessao: sessao.value };
+  const cadastrar = async (campos) => {
+    const { payload, headers } = multipart(campos);
+    assert.equal((await app.inject({ method: 'POST', url: '/painel/salvar', payload, headers, cookies })).statusCode, 302);
+  };
+  await cadastrar([['ref', ''], ['titulo', 'Casa barata'], ['tipo', 'Casa'], ['status', 'disponivel'], ['preco', '2.000.000'],
+    ['condominio', 'Belvedere'], ['cidade', 'Cuiabá'], ['areaConstruida', '250'], ['taxaCondominio', '1.450'], ['iptu', '9.800'], ['publicado', 'on']]);
+  await cadastrar([['ref', ''], ['titulo', 'Casa cara'], ['tipo', 'Casa'], ['status', 'disponivel'], ['preco', '6.000.000'],
+    ['condominio', 'Florais Itália'], ['cidade', 'Cuiabá'], ['areaConstruida', '600'], ['video', 'https://www.instagram.com/reel/DfmwhizIJ48/'], ['publicado', 'on']]);
+
+  const codigo = await app.inject('/imoveis?codigo=lt-1002');
+  assert.equal(codigo.statusCode, 302);
+  assert.equal(codigo.headers.location, '/imoveis/LT-1002');
+
+  const area = (await app.inject('/imoveis?areaMin=500')).body;
+  assert.match(area, /Casa cara/);
+  assert.doesNotMatch(area, /Casa barata/);
+
+  const ordem = (await app.inject('/imoveis?ordem=menor-preco')).body;
+  assert.ok(ordem.indexOf('Casa barata') < ordem.indexOf('Casa cara'));
+
+  const pagina = (await app.inject('/imoveis/LT-1001')).body;
+  assert.match(pagina, /R\$\s1\.450/);
+  assert.match(pagina, /maps\.google\.com\/maps\?q=Condom%C3%ADnio%20Belvedere/);
+  assert.match((await app.inject('/imoveis/LT-1002')).body, /instagram\.com\/reel\/DfmwhizIJ48\/embed/);
+
+  const sel = await app.inject('/selecao-privada');
+  assert.equal(sel.statusCode, 200);
+  assert.match(sel.body, /Seleção Privada/);
+});
+
+test('alerta de novos imóveis: visitante pede, painel mostra e o robô é ignorado', async (t) => {
+  const app = await montar(t);
+  const form = { 'content-type': 'application/x-www-form-urlencoded' };
+  const r = await app.inject({ method: 'POST', url: '/alerta', headers: form, payload: 'nome=Ana&whatsapp=(65) 99999-1111&tipo=Casa&local=belvedere' });
+  assert.equal(r.statusCode, 302);
+  assert.match(r.headers.location, /alerta=ok/);
+  const ruim = await app.inject({ method: 'POST', url: '/alerta', headers: form, payload: 'nome=Ana&whatsapp=123' });
+  assert.match(ruim.headers.location, /alerta=erro/);
+  await app.inject({ method: 'POST', url: '/alerta', headers: form, payload: 'nome=Robo&whatsapp=65999992222&site=http://spam' });
+
+  const sessao = await entrar(app);
+  const painel = (await app.inject({ url: '/painel/alertas', cookies: { sessao: sessao.value } })).body;
+  assert.match(painel, /Ana/);
+  assert.match(painel, /wa\.me\/5565999991111/);
+  assert.doesNotMatch(painel, /Robo/);
+});
+
+test('depoimentos e CRECI aparecem na página inicial', async (t) => {
+  const app = await montar(t);
+  const sessao = await entrar(app);
+  const { payload, headers } = multipart([['nome', 'Luciano Tizot'], ['whatsapp', '+55 65 99999-0000'], ['creci', 'CRECI-MT 17521'],
+    ['depoimentos', 'Mariana - Florais Itália\nAtendimento impecável.\n\nPaulo\nRecomendo.'], ['googleNota', '5,0'], ['googleTotal', '12']]);
+  await app.inject({ method: 'POST', url: '/painel/perfil', payload, headers, cookies: { sessao: sessao.value } });
+  const home = (await app.inject('/')).body;
+  assert.match(home, /Atendimento impecável/);
+  assert.match(home, /Florais Itália/);
+  assert.match(home, /CRECI-MT 17521/);
+  assert.match(home, /12 avaliações no Google/);
+});

@@ -56,12 +56,51 @@
     </div>
   </section>
 
+  <section class="secao largura confianca" id="confianca" aria-labelledby="t-confianca">
+    <div class="secao-cabeca">
+      <h2 id="t-confianca">Por que comprar comigo</h2>
+    </div>
+    <div class="confianca-selos">
+      <% if (p.google && p.google.nota && p.google.total) { %>
+        <a class="selo selo-google" href="<%= p.google.link || '#' %>" target="_blank" rel="noopener">
+          <span class="selo-numero"><%= p.google.nota %></span>
+          <span><span class="estrelas" aria-hidden="true">★★★★★</span><br><%= p.google.total %> avaliações no Google</span>
+        </a>
+      <% } %>
+      <% if (p.creci) { %>
+        <div class="selo">
+          <span class="selo-titulo">Corretor credenciado</span>
+          <span><%= p.creci %></span>
+        </div>
+      <% } %>
+      <div class="selo">
+        <span class="selo-titulo">Atendimento direto</span>
+        <span>Você fala sempre comigo, da primeira visita à escritura.</span>
+      </div>
+      <a class="selo" href="<%= SIGILO.caminho %>">
+        <span class="selo-titulo"><%= SIGILO.nome %></span>
+        <span>Imóveis comprados e vendidos com sigilo, sem anúncio público.</span>
+      </a>
+    </div>
+    <% if (p.depoimentos && p.depoimentos.length) { %>
+      <div class="depoimentos">
+        <% p.depoimentos.forEach(d => { %>
+          <figure class="depoimento">
+            <blockquote><p><%= d.texto %></p></blockquote>
+            <figcaption><strong><%= d.nome %></strong><% if (d.local) { %><span class="suave"> · <%= d.local %></span><% } %></figcaption>
+          </figure>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+
   <section class="secao-escura" id="encontro" aria-labelledby="t-encontro">
     <div class="largura encontro">
       <div class="encontro-texto">
         <h2 id="t-encontro">Não encontrou o imóvel ideal?</h2>
         <p>Conte o que você procura e eu faço a busca por você, inclusive entre imóveis que não estão anunciados.</p>
         <p class="encontro-sigilo">Parte das melhores casas de Cuiabá é vendida com discrição, sem anúncio público. Se você procura algo específico, ou quer vender o seu imóvel sem exposição, fale comigo diretamente.</p>
+        <p><a class="link-seta" href="<%= SIGILO.caminho %>">Conheça a <%= SIGILO.nome %></a></p>
       </div>
       <form class="encontro-form" data-whats="<%= p.whatsapp %>" data-nome="<%= nomes[0] %>">
         <label class="campo">

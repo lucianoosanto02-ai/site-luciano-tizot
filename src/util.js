@@ -32,12 +32,29 @@ export function linkWhats (numero, texto) {
   return `https://wa.me/${n}${texto ? `?text=${encodeURIComponent(texto)}` : ''}`;
 }
 
-// Aceita links do YouTube (watch, youtu.be, shorts) e devolve o endereço para incorporar na página.
+// Aceita links do YouTube (watch, youtu.be, shorts) e do Instagram (reel ou post) e devolve
+// { url, vertical } para incorporar na página. Reels do Instagram são verticais.
 export function videoEmbed (url) {
   if (!url) return null;
-  const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/);
-  return m ? `https://www.youtube-nocookie.com/embed/${m[1]}` : null;
+  const yt = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/);
+  if (yt) return { url: `https://www.youtube-nocookie.com/embed/${yt[1]}`, vertical: /shorts\//.test(url) };
+  const ig = String(url).match(/instagram\.com\/(?:[\w.]+\/)?(reel|reels|p|tv)\/([\w-]{5,40})/);
+  if (ig) return { url: `https://www.instagram.com/${ig[1] === 'p' ? 'p' : 'reel'}/${ig[2]}/embed`, vertical: true };
+  return null;
 }
+
+// Mapa da região (Google Maps sem chave). Mostra o condomínio ou bairro, nunca o endereço exato da casa,
+// a não ser que o corretor escreva outro local no campo "mapa". "ocultar" tira o mapa da página.
+export function mapaEmbed (i) {
+  const manual = String(i.mapa || '').trim();
+  if (/^(ocultar|nao|não|-)$/i.test(manual)) return null;
+  const local = manual || [i.condominio && `Condomínio ${i.condominio}`, i.bairro, i.cidade, 'MT'].filter(Boolean).join(', ');
+  if (!i.condominio && !i.bairro && !manual) return null;
+  return `https://maps.google.com/maps?q=${encodeURIComponent(local)}&z=14&output=embed`;
+}
+
+// Nome da área de imóveis vendidos com sigilo (off-market)
+export const SIGILO = { nome: 'Seleção Privada', caminho: '/selecao-privada' };
 
 export function plural (n, um, varios) { return `${n} ${Number(n) === 1 ? um : varios}`; }
 
@@ -51,3 +68,14 @@ export const publico = (i) => i.status !== 'vendido' && i.publicado !== false;
 
 // Lista de tamanhos da foto para o navegador escolher (srcset)
 export const fotoSrcset = (id) => `/fotos/${id}-p.webp 900w, /fotos/${id}-m.webp 1400w, /fotos/${id}.webp 2000w`;
+
+// Valores mensais/anuais pequenos (condomínio, IPTU) com centavos quando houver
+export const formatarValor = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(v) || 0).replace(',00', '');
+
+export const ORDENS = {
+  '': 'Destaques',
+  recentes: 'Mais recentes',
+  'menor-preco': 'Menor preço',
+  'maior-preco': 'Maior preço',
+  'maior-area': 'Maior área',
+};

@@ -63,21 +63,29 @@
     calcular();
   }
 
-  // ---------- Encontro seu imóvel: monta a mensagem e abre o WhatsApp ----------
-  const encontro = document.querySelector('.encontro-form');
-  if (encontro) {
-    encontro.addEventListener('submit', (e) => {
+  // ---------- Encontro seu imóvel e Seleção Privada: monta a mensagem e abre o WhatsApp ----------
+  document.querySelectorAll('.encontro-form').forEach((form) => {
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const d = Object.fromEntries(new FormData(encontro));
+      const d = Object.fromEntries(new FormData(form));
+      const assunto = form.dataset.assunto;
+      const abertura = {
+        comprar: 'Vim pela Seleção Privada do seu site. Procuro um imóvel, com discrição:',
+        vender: 'Vim pela Seleção Privada do seu site. Quero vender meu imóvel sem anúncio público:',
+      }[assunto] || 'Estou procurando um imóvel:';
       const linhas = [
-        `Olá, ${encontro.dataset.nome}! Meu nome é ${d.nome}. Estou procurando um imóvel:`,
-        `Tipo: ${d.tipo}`,
-        `Investimento até: ${d.valor}`,
-        d.locais && `Locais de interesse: ${d.locais}`,
-        d.detalhes && `O que não pode faltar: ${d.detalhes}`,
+        `Olá, ${form.dataset.nome}! Meu nome é ${d.nome}. ${abertura}`,
+        d.tipo && `Tipo: ${d.tipo}`,
+        d.valor && `Investimento até: ${d.valor}`,
+        d.locais && `${assunto === 'vender' ? 'Local' : 'Locais de interesse'}: ${d.locais}`,
+        d.detalhes && `${assunto === 'vender' ? 'Detalhes' : 'O que não pode faltar'}: ${d.detalhes}`,
       ].filter(Boolean);
-      const numero = encontro.dataset.whats.replace(/\D/g, '');
+      const numero = form.dataset.whats.replace(/\D/g, '');
       window.open(`https://wa.me/${numero}?text=${encodeURIComponent(linhas.join('\n'))}`, '_blank', 'noopener');
     });
-  }
+  });
+
+  // ---------- Busca: trocar a ordem já atualiza a lista ----------
+  const ordem = document.querySelector('.busca select[name=ordem]');
+  if (ordem) ordem.addEventListener('change', () => ordem.form.submit());
 })();

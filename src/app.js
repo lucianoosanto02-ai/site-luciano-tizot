@@ -14,7 +14,7 @@ import { criarStore } from './store.js';
 import { criarServicos } from './servicos.js';
 import rotaMcp from './mcp.js';
 import * as util from './util.js';
-import rotasPublicas from './routes/public.js';
+import rotasPublicas, { rotasExtras } from './routes/public.js';
 import rotasAdmin from './routes/admin.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -69,6 +69,7 @@ export async function construirApp ({
   app.get('/saude', async () => ({ ok: true }));
 
   await app.register(rotasPublicas);
+  await app.register(rotasExtras);
   await app.register(rotasAdmin, { prefix: '/painel' });
   if (tokenMcp) await app.register(rotaMcp, { token: tokenMcp, urlBase: urlBase.replace(/\/$/, '') });
 

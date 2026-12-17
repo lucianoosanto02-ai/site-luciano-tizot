@@ -28,7 +28,10 @@ const camposImovel = {
   areaTerreno: z.number().nonnegative().describe('Área do terreno em m²'),
   descricao: z.string().max(6000).describe('Texto do anúncio. Parágrafos separados por linha em branco.'),
   itens: z.array(z.string().max(200)).max(60).describe('Destaques curtos, ex.: ["Piscina aquecida", "Energia solar"]'),
-  video: z.string().max(300).describe('Link do YouTube (opcional)'),
+  video: z.string().max(300).describe('Link do YouTube ou do Reels do Instagram (opcional)'),
+  taxaCondominio: z.number().int().nonnegative().describe('Taxa de condomínio por mês, em reais (0 = não mostrar)'),
+  iptu: z.number().int().nonnegative().describe('IPTU por ano, em reais (0 = não mostrar)'),
+  mapa: z.string().max(160).describe('Vazio = mapa mostra o condomínio. Outro texto = local mostrado no mapa. "ocultar" = sem mapa.'),
   destaque: z.boolean().describe('Mostrar entre os destaques da página inicial'),
   publicado: z.boolean().describe('Mostrar no site (false = rascunho escondido)'),
 };
@@ -114,7 +117,7 @@ export function criarServidorMcp (servicos, { urlBase = '' } = {}) {
     annotations: { readOnlyHint: true },
   }, seguro(async ({ ref }) => {
     const i = await servicos.obter(ref);
-    return resposta(`Imóvel ${i.ref}.`, { ...resumo(i, urlBase), descricao: i.descricao, itens: i.itens, video: i.video, criadoEm: i.criadoEm });
+    return resposta(`Imóvel ${i.ref}.`, { ...resumo(i, urlBase), descricao: i.descricao, itens: i.itens, video: i.video, taxaCondominio: i.taxaCondominio, iptu: i.iptu, mapa: i.mapa, criadoEm: i.criadoEm });
   }));
 
   mcp.registerTool('cadastrar_imovel', {
@@ -210,9 +213,21 @@ export function criarServidorMcp (servicos, { urlBase = '' } = {}) {
       bio: z.string().max(3000).optional().describe('Texto da seção Sobre'),
       faq: z.array(z.object({ pergunta: z.string(), resposta: z.string() })).max(20).optional(),
       google: z.object({ nota: z.string(), total: z.number(), link: z.string() }).optional(),
+      depoimentos: z.array(z.object({ nome: z.string(), local: z.string().optional(), texto: z.string() })).max(12).optional()
+        .describe('Depoimentos de clientes (só com autorização deles). local = condomínio, opcional.'),
     },
     annotations: { idempotentHint: true },
   }, seguro(async (dados) => resposta('Perfil atualizado.', await servicos.atualizarPerfil(dados))));
+
+  mcp.registerTool('listar_alertas', {
+    title: 'Listar pedidos de alerta',
+    description: 'Mostra os visitantes que pediram pelo site para ser avisados de novos imóveis (nome, WhatsApp e o que procuram).',
+    inputSchema: {},
+    annotations: { readOnlyHint: true },
+  }, seguro(async () => {
+    const alertas = await servicos.listarAlertas();
+    return resposta(`${alertas.length} pedido(s) de alerta.`, { alertas });
+  }));
 
   return mcp;
 }

@@ -49,7 +49,7 @@ test('MCP cadastra, edita, adiciona foto, vende e exclui', async (t) => {
   const { tools } = await c.listTools();
   const nomes = tools.map((x) => x.name).sort();
   assert.deepEqual(nomes, ['adicionar_foto', 'alterar_situacao', 'atualizar_imovel', 'cadastrar_imovel', 'excluir_imovel',
-    'listar_imoveis', 'organizar_fotos', 'atualizar_perfil', 'ver_imovel', 'ver_perfil'].sort());
+    'listar_alertas', 'listar_imoveis', 'organizar_fotos', 'atualizar_perfil', 'ver_imovel', 'ver_perfil'].sort());
 
   const criado = await c.callTool({ name: 'cadastrar_imovel', arguments: {
     titulo: 'Casa no Florais', tipo: 'Casa', preco: 4900000, condominio: 'Florais Itália', suites: 4, itens: ['Piscina'],

@@ -15,6 +15,12 @@ const numero = (v) => {
   if (typeof v === 'number') return Number.isFinite(v) && v >= 0 ? Math.round(v) : 0;
   return Number(apenasDigitos(v)) || 0;
 };
+// "1.800", "1.800,50", "R$ 950" -> reais (inteiro). Números do MCP passam direto.
+const reaisInteiros = (v) => {
+  if (typeof v === 'number') return Number.isFinite(v) && v >= 0 ? Math.round(v) : 0;
+  const limpo = String(v ?? '').replace(/[^\d,.]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
+  return Math.round(Number.parseFloat(limpo)) || 0;
+};
 const booleano = (v) => v === true || v === 'on' || v === 'true' || v === 1 || v === '1';
 const lista = (v) => (Array.isArray(v) ? v : String(v ?? '').split('\n')).map((s) => texto(s, 200)).filter(Boolean).slice(0, 60);
 
@@ -35,6 +41,9 @@ export function normalizar (d, { parcial = false } = {}) {
   if (tem('descricao')) r.descricao = texto(d.descricao, 6000);
   if (tem('itens')) r.itens = lista(d.itens);
   if (tem('video')) r.video = texto(d.video, 300);
+  if (tem('taxaCondominio')) r.taxaCondominio = reaisInteiros(d.taxaCondominio);
+  if (tem('iptu')) r.iptu = reaisInteiros(d.iptu);
+  if (tem('mapa')) r.mapa = texto(d.mapa, 160);
   if (tem('destaque')) r.destaque = booleano(d.destaque);
   if (tem('publicado')) r.publicado = parcial ? booleano(d.publicado) : d.publicado === undefined ? true : booleano(d.publicado);
   for (const k of Object.keys(r)) if (r[k] === undefined) delete r[k];
@@ -169,6 +178,39 @@ export function criarServicos (store) {
 
     lerPerfil: () => store.lerPerfil(),
 
+    // ---------- Alertas de novos imóveis ----------
+    // Visitante deixa nome, WhatsApp e o que procura; o corretor vê no painel quais imóveis combinam.
+    async criarAlerta (d) {
+      const whatsapp = apenasDigitos(d.whatsapp);
+      if (!texto(d.nome, 60) || whatsapp.length < 10 || whatsapp.length > 13) {
+        throw new ErroDeUso('Informe seu nome e um WhatsApp com DDD.');
+      }
+      const alerta = {
+        id: randomBytes(6).toString('hex'),
+        nome: texto(d.nome, 60),
+        whatsapp,
+        tipo: TIPOS.includes(d.tipo) ? d.tipo : '',
+        local: slug(d.local).slice(0, 80),
+        precoMax: numero(d.precoMax),
+        suites: Math.min(numero(d.suites), 10),
+        criadoEm: new Date().toISOString(),
+      };
+      const lista = await store.listarAlertas();
+      // Mesmo WhatsApp de novo: troca o pedido antigo pelo novo
+      const restantes = lista.filter((a) => a.whatsapp !== whatsapp);
+      if (restantes.length >= 1000) throw new ErroDeUso('Não foi possível registrar agora. Fale pelo WhatsApp.');
+      restantes.push(alerta);
+      await store.salvarAlertas(restantes);
+      return alerta;
+    },
+
+    listarAlertas: () => store.listarAlertas(),
+
+    async excluirAlerta (id) {
+      const lista = await store.listarAlertas();
+      await store.salvarAlertas(lista.filter((a) => a.id !== id));
+    },
+
     async atualizarPerfil (d, { novaFoto, novaCapa, removerCapa } = {}) {
       const atual = await store.lerPerfil();
       const tem = (k) => d[k] !== undefined;
@@ -180,6 +222,10 @@ export function criarServicos (store) {
       if (tem('instagram')) novo.instagram = texto(d.instagram, 60).replace(/^@/, '');
       if (tem('google')) {
         novo.google = { nota: texto(d.google?.nota, 4), total: numero(d.google?.total), link: texto(d.google?.link, 300) };
+      }
+      if (tem('depoimentos')) {
+        novo.depoimentos = (d.depoimentos || []).map((x) => ({ nome: texto(x.nome, 60), local: texto(x.local, 80), texto: texto(x.texto, 800) }))
+          .filter((x) => x.nome && x.texto).slice(0, 12);
       }
       if (tem('faq')) {
         novo.faq = (d.faq || []).map((f) => ({ pergunta: texto(f.pergunta, 200), resposta: texto(f.resposta, 1500) }))

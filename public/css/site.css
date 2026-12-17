@@ -126,7 +126,7 @@ p { margin: 0 0 1em; }
 .faixa-busca { background: var(--superficie); border-block: 1px solid var(--linha); padding-block: 28px; }
 .busca { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 16px; align-items: end; }
 .pagina .busca { margin-bottom: 40px; padding: 24px; background: var(--superficie); border: 1px solid var(--linha);  border-radius: var(--raio);}
-@media (max-width: 960px) { .busca { grid-template-columns: 1fr 1fr; } .busca .botao { grid-column: 1 / -1; } }
+@media (max-width: 960px) { .busca { grid-template-columns: 1fr 1fr; } .busca .botao { grid-column: 1 / -1; order: 2; } .busca-extra { order: 1; } }
 @media (max-width: 340px) { .busca { grid-template-columns: 1fr; } }
 
 /* ---------- Seções ---------- */
@@ -352,3 +352,76 @@ p { margin: 0 0 1em; }
   .capa-retrato .capa-texto { padding-block: 55vh 48px; }
   .capa-retrato-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,9,11,0) 40%, rgba(8,9,11,.82) 78%); }
 }
+
+/* ---------- Busca: segunda linha (código, área, ordem) ---------- */
+.busca-extra { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 600px) { .busca-extra { grid-template-columns: 1fr 1fr; } .busca-extra .campo:first-child { grid-column: 1 / -1; } }
+.sobretitulo { display: block; font-size: .72rem; color: var(--ouro); letter-spacing: .24em; text-transform: uppercase; margin: 0 0 12px; font-weight: 400; }
+.escondido { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* ---------- Área de confiança (página inicial) ---------- */
+
+.confianca-selos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.selo { display: grid; align-content: start; gap: 8px; padding: 24px; border: 1px solid var(--linha); border-radius: var(--raio); background: var(--superficie); text-decoration: none; font-size: .92rem; color: var(--suave); line-height: 1.5; transition: border-color .2s; }
+a.selo:hover { border-color: var(--ouro-escuro); }
+.selo-titulo { font-family: var(--fonte-titulo); font-size: 1.45rem; color: var(--texto); line-height: 1.15; }
+.selo-google { grid-template-columns: auto 1fr; align-items: center; gap: 16px; border-top-color: var(--ouro); }
+.selo-numero { font-family: var(--fonte-titulo); font-size: 3rem; line-height: 1; color: var(--ouro-claro); }
+.estrelas { color: var(--ouro); letter-spacing: .12em; }
+.depoimentos { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-top: 48px; }
+.depoimento { margin: 0; padding: 28px 0 0; border-top: 1px solid var(--ouro-escuro); }
+.depoimento blockquote { margin: 0 0 16px; font-family: var(--fonte-titulo); font-style: italic; font-size: 1.3rem; line-height: 1.45; color: var(--texto); }
+.depoimento blockquote p::before { content: '“'; color: var(--ouro); }
+.depoimento blockquote p::after { content: '”'; color: var(--ouro); }
+.depoimento figcaption { font-size: .88rem; }
+
+/* ---------- Página do imóvel: custos, mapa, dúvidas ---------- */
+.custos { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: -16px 0 40px; }
+.custos dt { font-size: .76rem; color: var(--suave); letter-spacing: .06em; }
+.custos dd { margin: 0; font-size: 1.15rem; color: var(--texto); }
+.custos small { color: var(--suave); font-size: .8rem; margin-left: 2px; }
+.video-vertical { aspect-ratio: 9 / 16; max-width: 420px; }
+.mapa { margin-top: 56px; }
+.mapa-quadro { aspect-ratio: 16 / 9; border-radius: var(--raio); overflow: hidden; border: 1px solid var(--linha); background: var(--superficie); }
+.mapa-quadro iframe { width: 100%; height: 100%; border: 0; filter: grayscale(.6) invert(.9) hue-rotate(180deg) contrast(.9); }
+.mapa .nota { margin-top: 10px; }
+.perguntas-imovel { margin-top: 56px; }
+.perguntas-imovel details { border-bottom: 1px solid var(--linha); }
+.perguntas-imovel details:first-of-type { border-top: 1px solid var(--linha); }
+.perguntas-imovel summary { cursor: pointer; padding: 18px 36px 18px 0; font-family: var(--fonte-titulo); font-size: 1.25rem; list-style: none; position: relative; }
+.perguntas-imovel summary::-webkit-details-marker { display: none; }
+.perguntas-imovel summary::after { content: '+'; position: absolute; right: 6px; top: 14px; font-family: var(--fonte-texto); font-size: 1.3rem; font-weight: 200; color: var(--ouro); transition: transform .25s; }
+.perguntas-imovel details[open] summary::after { transform: rotate(45deg); }
+.perguntas-imovel details p { color: var(--suave); max-width: 64ch; }
+.caixa-sigilo { display: grid; gap: 4px; margin-top: 16px; padding: 20px 24px; border: 1px solid var(--linha); border-radius: var(--raio); text-decoration: none; font-size: .88rem; color: var(--suave); line-height: 1.5; }
+.caixa-sigilo .sobretitulo { margin: 0; }
+.caixa-sigilo:hover { border-color: var(--ouro-escuro); }
+.imovel-lateral { align-self: start; position: sticky; top: 24px; }
+.imovel-lateral .caixa-preco { position: static; }
+@media (max-width: 960px) { .imovel-lateral { position: static; } }
+
+/* ---------- Alerta de novos imóveis ---------- */
+.alerta-novos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 80px); align-items: center; margin-top: clamp(64px, 9vw, 112px); padding: clamp(28px, 4vw, 56px); background: var(--superficie); border: 1px solid var(--linha); border-top-color: var(--ouro); border-radius: var(--raio); scroll-margin-top: 24px; }
+.alerta-novos-texto p:not(.sobretitulo) { color: var(--suave); max-width: 46ch; margin: 0; }
+.alerta-novos-form { display: grid; gap: 16px; }
+.alerta-novos-ok { font-family: var(--fonte-titulo); font-size: 1.5rem; color: var(--ouro-claro); margin: 0; }
+.alerta-novos-erro { color: var(--erro); margin: 0; font-size: .9rem; }
+@media (max-width: 860px) { .alerta-novos { grid-template-columns: 1fr; } }
+
+/* ---------- Seleção Privada ---------- */
+.sigilo-capa { padding-block: clamp(64px, 10vw, 128px); background: radial-gradient(ellipse at 80% 0%, rgba(207,162,74,.14), transparent 60%), var(--fundo); border-bottom: 1px solid var(--linha); }
+.sigilo-capa h1 { font-size: clamp(3.2rem, 9vw, 7.5rem); font-weight: 300; line-height: .95; margin-bottom: .3em; }
+.sigilo-frase { font-family: var(--fonte-titulo); font-style: italic; font-size: clamp(1.3rem, 2.2vw, 1.75rem); line-height: 1.35; max-width: 40ch; color: var(--ouro-claro); margin-bottom: 1.6em; }
+.passos { list-style: none; counter-reset: passo; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 32px; }
+.passos li { counter-increment: passo; color: var(--suave); border-top: 1px solid var(--linha); padding-top: 20px; }
+.passos li::before { content: counter(passo, decimal-leading-zero); display: block; font-family: var(--fonte-titulo); font-size: 2.4rem; color: var(--ouro); line-height: 1; margin-bottom: 12px; }
+.passos strong { display: block; color: var(--texto); font-weight: 400; margin-bottom: 4px; }
+.sigilo-formas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.sigilo-form h2 { font-size: 2rem; margin: 0; }
+.sigilo-form { scroll-margin-top: 24px; }
+.sigilo-nota { margin-top: 20px; }
+@media (max-width: 860px) { .sigilo-formas { grid-template-columns: 1fr; } }
+.painel-alertas li { grid-template-columns: minmax(0, 1fr) auto; }
+.painel-alertas .painel-lista-acoes { display: flex; gap: 12px; align-items: center; }
+.painel-alertas form { margin: 0; }
+@media (max-width: 640px) { .painel-alertas li { grid-template-columns: 1fr; } }

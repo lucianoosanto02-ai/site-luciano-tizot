@@ -1,6 +1,6 @@
 // Painel do corretor: entrar com senha, cadastrar imóveis, enviar fotos e editar o perfil.
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
-import { TIPOS, STATUS } from '../util.js';
+import { TIPOS, STATUS, slug, publico, linkWhats, precoCurto } from '../util.js';
 
 const DURACAO_SESSAO_MS = 1000 * 60 * 60 * 24 * 14; // 14 dias
 const hash = (s) => createHash('sha256').update(String(s)).digest();
@@ -126,6 +126,32 @@ export default async function rotasAdmin (app) {
     return irPara(reply, '/painel', 'Imóveis de exemplo apagados.');
   });
 
+  // ---------- Alertas de novos imóveis ----------
+  // Para cada pedido, mostra os imóveis publicados que combinam e um botão que abre o WhatsApp do cliente já com a mensagem.
+  app.get('/alertas', async (req, reply) => {
+    const [alertas, imoveis] = await Promise.all([servicos.listarAlertas(), servicos.listar()]);
+    const nomeLocal = new Map(imoveis.flatMap((i) => [[slug(i.condominio), i.condominio], [slug(i.bairro), i.bairro]]).filter(([k]) => k));
+    const site = `${req.protocol}://${req.host}`;
+    const lista = alertas.slice().reverse().map((a) => {
+      const combinam = imoveis.filter((i) => publico(i) &&
+        (!a.tipo || i.tipo === a.tipo) &&
+        (!a.local || slug(i.condominio) === a.local || slug(i.bairro) === a.local) &&
+        (!a.precoMax || (i.preco > 0 && i.preco <= a.precoMax)) &&
+        (!a.suites || i.suites >= a.suites));
+      const novos = combinam.filter((i) => String(i.criadoEm) > a.criadoEm);
+      const enviar = (novos.length ? novos : combinam).slice(0, 5);
+      const msg = [`Olá, ${a.nome.split(' ')[0]}! Aqui é o ${req.perfil.nome?.split(' ')[0] || ''}. Você pediu para ser avisado de imóveis no seu perfil. Separei estes:`,
+        ...enviar.map((i) => `• ${i.titulo} (${precoCurto(i.preco)}): ${site}/imoveis/${i.ref}`)].join('\n');
+      return { ...a, localNome: nomeLocal.get(a.local) || a.local, combinam, novos, link: linkWhats(a.whatsapp.length <= 11 ? `55${a.whatsapp}` : a.whatsapp, enviar.length ? msg : '') };
+    });
+    return reply.view('admin/alertas.ejs', { perfil: req.perfil, titulo: 'Alertas', alertas: lista, msg: req.query.msg });
+  });
+
+  app.post('/alertas/excluir/:id', async (req, reply) => {
+    await servicos.excluirAlerta(req.params.id);
+    return irPara(reply, '/painel/alertas', 'Pedido removido.');
+  });
+
   // ---------- Perfil do corretor ----------
   app.get('/perfil', async (req, reply) =>
     reply.view('admin/perfil.ejs', { perfil: req.perfil, titulo: 'Meus dados', msg: req.query.msg }));
@@ -136,8 +162,13 @@ export default async function rotasAdmin (app) {
       const [pergunta, ...resposta] = bloco.trim().split('\n');
       return { pergunta, resposta: resposta.join(' ') };
     });
+    const depoimentos = String(c.depoimentos ?? '').split(/\n\s*\n/).map((bloco) => {
+      const [cabeca = '', ...texto] = bloco.trim().split('\n');
+      const [nome, ...local] = cabeca.split(' - ');
+      return { nome: nome.trim(), local: local.join(' - ').trim(), texto: texto.join(' ').trim() };
+    });
     await servicos.atualizarPerfil({
-      ...c, faq, google: { nota: c.googleNota, total: c.googleTotal, link: c.googleLink },
+      ...c, faq, depoimentos, google: { nota: c.googleNota, total: c.googleTotal, link: c.googleLink },
     }, { novaFoto: porCampo.foto, novaCapa: porCampo.capa, removerCapa: c.removerCapa === 'on' });
     return irPara(reply, '/painel/perfil', 'Dados salvos.');
   });
