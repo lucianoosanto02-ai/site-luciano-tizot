@@ -56,13 +56,13 @@
     </div>
   </section>
 
-  <% const mapasHome = ['supremo-italia', 'belvedere', 'florais-do-valle', 'florais-cuiaba'].map(a => MAPAS.find(m => m.arquivo === a)).filter(Boolean);
+  <% const mapasHome = ['supremo-italia', 'florais-do-parque', 'belvedere', 'belvedere-ii'].map(a => MAPAS.find(m => m.arquivo === a)).filter(Boolean);
      const dep = (p.depoimentos || [])[0]; %>
   <section class="secao largura conheco" id="confianca" aria-labelledby="t-confianca">
     <div class="conheco-texto">
       <p class="sobretitulo">Por que comprar comigo</p>
-      <h2 id="t-confianca">Conheço cada quadra<br>dos condomínios <em>onde atuo</em></h2>
-      <p>Antes da visita, você já sabe a posição do lote, o sol da tarde, a distância da portaria e do lazer. É assim que ajudo meus clientes a escolher com segurança.</p>
+      <h2 id="t-confianca">Conheço cada quadra<br>do <em>Jardim Itália</em></h2>
+      <p>É a região onde mais atuo, com escritório na própria Rua Perugia. Antes da visita, você já sabe a posição do lote, o sol da tarde, a distância da portaria e do lazer. É assim que ajudo meus clientes a escolher com segurança.</p>
       <% if (dep) { %>
       <blockquote class="conheco-frase">“<%= dep.texto %>”<cite><%= dep.nome %><% if (dep.local) { %> · <%= dep.local %><% } %></cite></blockquote>
       <% } %>
