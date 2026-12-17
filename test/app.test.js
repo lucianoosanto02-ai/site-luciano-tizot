@@ -166,22 +166,17 @@ test('negócios realizados: painel adiciona, site mostra sem valores, painel rem
   const { payload, headers } = multipart([['local', 'Belvedere II'], ['data', '2026-12'], ['link', 'https://www.instagram.com/reel/Dg51KvaMqzL/']],
     [{ campo: 'foto', nome: 'v.jpg', dados: foto }]);
   assert.equal((await app.inject({ method: 'POST', url: '/painel/vendidos', payload, headers, cookies })).statusCode, 302);
-  const home = (await app.inject('/')).body;
-  assert.match(home, /Negócios realizados/);
-  assert.match(home, /Belvedere II/);
-  assert.match(home, /dez\. 2026/);
-  assert.equal((await app.inject('/vendidos')).statusCode, 200);
+  // Luciano preferiu tirar os vendidos da página inicial: ficam só em /vendidos
+  assert.doesNotMatch((await app.inject('/')).body, /Negócios realizados/);
+  const pv = (await app.inject('/vendidos')).body;
+  assert.match(pv, /Belvedere II/);
+  assert.match(pv, /dez\. 2026/);
   const [v] = await app.servicos.listarVendidos();
-  // Segundo vendido destacado: a página inicial mostra só ele; /vendidos mostra os dois
   const outro = await app.servicos.adicionarVendido({ local: 'Supremo Itália', data: '2026-07' }, foto);
   const d = await app.inject({ method: 'POST', url: `/painel/vendidos/destaque/${outro.id}`, payload: 'destaque=1',
     headers: { 'content-type': 'application/x-www-form-urlencoded' }, cookies });
   assert.equal(d.statusCode, 302);
-  const home2 = (await app.inject('/')).body;
-  assert.match(home2, /Supremo Itália/);
-  assert.doesNotMatch(home2, /Belvedere II/);
-  assert.match(home2, /Ver todos os 2 negócios realizados/);
-  assert.match((await app.inject('/vendidos')).body, /Belvedere II/);
+  assert.equal((await app.servicos.listarVendidos()).find((x) => x.id === outro.id).destaque, true);
   await app.servicos.removerVendido(outro.id);
   await app.inject({ method: 'POST', url: `/painel/vendidos/excluir/${v.id}`, cookies });
   assert.equal((await app.servicos.listarVendidos()).length, 0);

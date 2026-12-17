@@ -118,3 +118,6 @@ export function escritorioMapa (e) {
   const q = encodeURIComponent([e.nome, e.endereco].filter(Boolean).join(', '));
   return { embed: `https://maps.google.com/maps?q=${q}&z=16&output=embed`, rota: `https://www.google.com/maps/dir/?api=1&destination=${q}` };
 }
+
+// Muda a cada vez que o servidor inicia: força o navegador a baixar o CSS/JS novo depois de cada publicação
+export const VERSAO = Date.now().toString(36);
