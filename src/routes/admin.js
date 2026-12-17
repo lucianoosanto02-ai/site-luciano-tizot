@@ -167,8 +167,13 @@ export default async function rotasAdmin (app) {
       const [nome, ...local] = cabeca.split(' - ');
       return { nome: nome.trim(), local: local.join(' - ').trim(), texto: texto.join(' ').trim() };
     });
+    // Uma linha por vídeo: link | legenda
+    const videos = String(c.videos ?? '').split('\n').map((linha) => {
+      const [link = '', ...legenda] = linha.split('|');
+      return { link: link.trim(), legenda: legenda.join('|').trim() };
+    }).filter((v) => v.link);
     await servicos.atualizarPerfil({
-      ...c, faq, depoimentos, google: { nota: c.googleNota, total: c.googleTotal, link: c.googleLink },
+      ...c, faq, depoimentos, videos, google: { nota: c.googleNota, total: c.googleTotal, link: c.googleLink },
     }, { novaFoto: porCampo.foto, novaCapa: porCampo.capa, removerCapa: c.removerCapa === 'on' });
     return irPara(reply, '/painel/perfil', 'Dados salvos.');
   });

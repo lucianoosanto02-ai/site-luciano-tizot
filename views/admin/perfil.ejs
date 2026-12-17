@@ -49,6 +49,11 @@ ${d.texto}`).join('
 ') %></textarea></label>
   </fieldset>
   <fieldset>
+    <legend>Depoimentos em vídeo (opcional)</legend>
+    <label class="campo"><span>Um vídeo por linha: o link do Reels do Instagram (ou YouTube), uma barra vertical "|" e a legenda.</span>
+      <textarea name="videos" rows="5" placeholder="https://www.instagram.com/reel/... | Fernanda e Sérgio, Belvedere I"><%= (p.videos || []).map(v => `${v.link}${v.legenda ? ` | ${v.legenda}` : ''}`).join('\n') %></textarea></label>
+  </fieldset>
+  <fieldset>
     <legend>Perguntas frequentes</legend>
     <label class="campo"><span>Escreva a pergunta na primeira linha e a resposta logo abaixo. Deixe uma linha em branco entre uma pergunta e outra.</span>
       <textarea name="faq" rows="12"><%= (p.faq || []).map(f => `${f.pergunta}\n${f.resposta}`).join('\n\n') %></textarea></label>

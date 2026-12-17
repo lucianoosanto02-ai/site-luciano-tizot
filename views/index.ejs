@@ -82,6 +82,18 @@
         <span>Imóveis comprados e vendidos com sigilo, sem anúncio público.</span>
       </a>
     </div>
+    <% const videos = (p.videos || []).map(v => ({ ...v, e: videoEmbed(v.link) })).filter(v => v.e); %>
+    <% if (videos.length) { %>
+      <h3 class="confianca-sub">Histórias de clientes</h3>
+      <div class="videos-clientes">
+        <% videos.forEach(v => { %>
+          <figure class="video-cliente">
+            <div class="video <%= v.e.vertical ? 'video-vertical' : '' %>"><iframe src="<%= v.e.url %>" title="<%= v.legenda || 'Depoimento de cliente' %>" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+            <% if (v.legenda) { %><figcaption><%= v.legenda %></figcaption><% } %>
+          </figure>
+        <% }) %>
+      </div>
+    <% } %>
     <% if (p.depoimentos && p.depoimentos.length) { %>
       <div class="depoimentos">
         <% p.depoimentos.forEach(d => { %>

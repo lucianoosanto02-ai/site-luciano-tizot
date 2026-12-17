@@ -425,3 +425,9 @@ a.selo:hover { border-color: var(--ouro-escuro); }
 .painel-alertas .painel-lista-acoes { display: flex; gap: 12px; align-items: center; }
 .painel-alertas form { margin: 0; }
 @media (max-width: 640px) { .painel-alertas li { grid-template-columns: 1fr; } }
+.confianca-sub { font-size: 1.8rem; margin: 56px 0 20px; }
+.videos-clientes { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+.video-cliente { margin: 0; }
+.video-cliente .video-vertical { max-width: none; aspect-ratio: 9 / 17; background: var(--superficie); }
+.video-cliente figcaption { margin-top: 10px; font-size: .9rem; color: var(--suave); }
+@media (max-width: 600px) { .videos-clientes { grid-auto-flow: column; grid-auto-columns: 78%; grid-template-columns: none; overflow-x: auto; scroll-snap-type: x mandatory; } .video-cliente { scroll-snap-align: start; } }

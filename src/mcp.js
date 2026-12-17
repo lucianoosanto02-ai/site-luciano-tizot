@@ -215,6 +215,8 @@ export function criarServidorMcp (servicos, { urlBase = '' } = {}) {
       google: z.object({ nota: z.string(), total: z.number(), link: z.string() }).optional(),
       depoimentos: z.array(z.object({ nome: z.string(), local: z.string().optional(), texto: z.string() })).max(12).optional()
         .describe('Depoimentos de clientes (só com autorização deles). local = condomínio, opcional.'),
+      videos: z.array(z.object({ link: z.string(), legenda: z.string().optional() })).max(8).optional()
+        .describe('Depoimentos em vídeo: links do Reels do Instagram ou do YouTube, com legenda (ex.: "Fernanda e Sérgio, Belvedere I").'),
     },
     annotations: { idempotentHint: true },
   }, seguro(async (dados) => resposta('Perfil atualizado.', await servicos.atualizarPerfil(dados))));

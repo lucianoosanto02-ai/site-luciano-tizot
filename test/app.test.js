@@ -142,11 +142,15 @@ test('depoimentos e CRECI aparecem na página inicial', async (t) => {
   const app = await montar(t);
   const sessao = await entrar(app);
   const { payload, headers } = multipart([['nome', 'Luciano Tizot'], ['whatsapp', '+55 65 99999-0000'], ['creci', 'CRECI-MT 17521'],
-    ['depoimentos', 'Mariana - Florais Itália\nAtendimento impecável.\n\nPaulo\nRecomendo.'], ['googleNota', '5,0'], ['googleTotal', '12']]);
+    ['depoimentos', 'Mariana - Florais Itália\nAtendimento impecável.\n\nPaulo\nRecomendo.'], ['googleNota', '5,0'], ['googleTotal', '12'],
+    ['videos', 'https://www.instagram.com/reel/DRufffEDheI/?x=1 | Fernanda e Sérgio, Belvedere I\nhttps://exemplo.com/nao-e-video']]);
   await app.inject({ method: 'POST', url: '/painel/perfil', payload, headers, cookies: { sessao: sessao.value } });
   const home = (await app.inject('/')).body;
   assert.match(home, /Atendimento impecável/);
   assert.match(home, /Florais Itália/);
   assert.match(home, /CRECI-MT 17521/);
   assert.match(home, /12 avaliações no Google/);
+  assert.match(home, /instagram\.com\/reel\/DRufffEDheI\/embed/);
+  assert.match(home, /Fernanda e Sérgio, Belvedere I/);
+  assert.doesNotMatch(home, /nao-e-video/);
 });

@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { unlink, readdir, access } from 'node:fs/promises';
 import sharp from 'sharp';
-import { apenasDigitos, proximaRef, slug, TIPOS, STATUS } from './util.js';
+import { apenasDigitos, proximaRef, slug, videoEmbed, TIPOS, STATUS } from './util.js';
 
 export class ErroDeUso extends Error {
   constructor (mensagem) { super(mensagem); this.name = 'ErroDeUso'; this.statusCode = 400; }
@@ -226,6 +226,10 @@ export function criarServicos (store) {
       if (tem('depoimentos')) {
         novo.depoimentos = (d.depoimentos || []).map((x) => ({ nome: texto(x.nome, 60), local: texto(x.local, 80), texto: texto(x.texto, 800) }))
           .filter((x) => x.nome && x.texto).slice(0, 12);
+      }
+      if (tem('videos')) {
+        novo.videos = (d.videos || []).map((v) => ({ link: texto(v.link, 300), legenda: texto(v.legenda, 120) }))
+          .filter((v) => videoEmbed(v.link)).slice(0, 8);
       }
       if (tem('faq')) {
         novo.faq = (d.faq || []).map((f) => ({ pergunta: texto(f.pergunta, 200), resposta: texto(f.resposta, 1500) }))
