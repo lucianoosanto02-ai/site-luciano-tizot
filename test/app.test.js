@@ -172,6 +172,17 @@ test('negócios realizados: painel adiciona, site mostra sem valores, painel rem
   assert.match(home, /dez\. 2026/);
   assert.equal((await app.inject('/vendidos')).statusCode, 200);
   const [v] = await app.servicos.listarVendidos();
+  // Segundo vendido destacado: a página inicial mostra só ele; /vendidos mostra os dois
+  const outro = await app.servicos.adicionarVendido({ local: 'Supremo Itália', data: '2026-07' }, foto);
+  const d = await app.inject({ method: 'POST', url: `/painel/vendidos/destaque/${outro.id}`, payload: 'destaque=1',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' }, cookies });
+  assert.equal(d.statusCode, 302);
+  const home2 = (await app.inject('/')).body;
+  assert.match(home2, /Supremo Itália/);
+  assert.doesNotMatch(home2, /Belvedere II/);
+  assert.match(home2, /Ver todos os 2 negócios realizados/);
+  assert.match((await app.inject('/vendidos')).body, /Belvedere II/);
+  await app.servicos.removerVendido(outro.id);
   await app.inject({ method: 'POST', url: `/painel/vendidos/excluir/${v.id}`, cookies });
   assert.equal((await app.servicos.listarVendidos()).length, 0);
 });

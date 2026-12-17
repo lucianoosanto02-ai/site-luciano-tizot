@@ -226,6 +226,19 @@ export function criarServicos (store) {
       return vendido;
     },
 
+    // Destaque = aparece na página inicial (máximo 6)
+    async destacarVendido (id, destaque) {
+      const lista = await store.listarVendidos();
+      const v = lista.find((x) => x.id === id);
+      if (!v) throw new ErroDeUso('Vendido não encontrado.');
+      if (destaque && !v.destaque && lista.filter((x) => x.destaque).length >= 6) {
+        throw new ErroDeUso('A página inicial mostra no máximo 6 vendidos. Tire o destaque de outro antes.');
+      }
+      v.destaque = Boolean(destaque);
+      await store.salvarVendidos(lista);
+      return v;
+    },
+
     async removerVendido (id) {
       const lista = await store.listarVendidos();
       const v = lista.find((x) => x.id === id);

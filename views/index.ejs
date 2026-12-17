@@ -85,7 +85,7 @@
     <% if (vendidos.length) { %>
       <div class="secao-cabeca confianca-vendidos">
         <h3 class="confianca-sub">Negócios realizados</h3>
-        <% if (totalVendidos > vendidos.length) { %><a class="link-seta" href="/vendidos">Ver todos</a><% } %>
+        <% if (totalVendidos > vendidos.length) { %><a class="link-seta" href="/vendidos">Ver todos os <%= totalVendidos %> negócios realizados</a><% } %>
       </div>
       <div class="grade-vendidos">
         <% vendidos.forEach(v => { %><%- include('partials/vendido', { v }) %><% }) %>

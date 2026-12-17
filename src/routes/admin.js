@@ -171,6 +171,13 @@ export default async function rotasAdmin (app) {
     return irPara(reply, '/painel/vendidos', 'Vendido adicionado.');
   });
 
+  app.post('/vendidos/destaque/:id', async (req, reply) => {
+    try {
+      const v = await servicos.destacarVendido(req.params.id, req.body?.destaque === '1');
+      return irPara(reply, '/painel/vendidos', v.destaque ? 'Agora aparece na página inicial.' : 'Saiu da página inicial.');
+    } catch (e) { return irPara(reply, '/painel/vendidos', e.message); }
+  });
+
   app.post('/vendidos/excluir/:id', async (req, reply) => {
     await servicos.removerVendido(req.params.id).catch(() => {});
     return irPara(reply, '/painel/vendidos', 'Vendido removido.');

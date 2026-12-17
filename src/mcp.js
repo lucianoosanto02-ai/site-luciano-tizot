@@ -247,6 +247,13 @@ export function criarServidorMcp (servicos, { urlBase = '' } = {}) {
     return resposta('Negócio realizado adicionado.', v);
   }));
 
+  mcp.registerTool('destacar_vendido', {
+    title: 'Destacar negócio realizado na página inicial',
+    description: 'Liga ou desliga o destaque de um vendido. A página inicial mostra só os destacados (máximo 6); todos continuam em /vendidos.',
+    inputSchema: { id: z.string().max(20), destaque: z.boolean() },
+    annotations: { idempotentHint: true },
+  }, seguro(async ({ id, destaque }) => resposta(destaque ? 'Destacado.' : 'Destaque removido.', await servicos.destacarVendido(id, destaque))));
+
   mcp.registerTool('remover_vendido', {
     title: 'Remover negócio realizado',
     inputSchema: { id: z.string().max(20) },

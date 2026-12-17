@@ -63,7 +63,8 @@ export default async function rotasPublicas (app) {
     const vendidos = await app.servicos.listarVendidos();
     return reply.view('index.ejs', {
       perfil: req.perfil,
-      vendidos: vendidos.filter((v) => v.foto).slice(0, 8),
+      // Página inicial: só os destacados (ou, se nenhum, os 4 mais recentes); a lista completa fica em /vendidos
+      vendidos: (vendidos.some((v) => v.destaque) ? vendidos.filter((v) => v.destaque) : vendidos).filter((v) => v.foto).slice(0, 6),
       totalVendidos: vendidos.length,
       destaques: todos.slice(0, 6),
       total: todos.length,
