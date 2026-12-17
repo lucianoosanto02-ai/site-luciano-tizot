@@ -27,6 +27,10 @@
     <div class="painel-lista-acoes">
       <a class="botao botao-pequeno" href="/painel/editar/<%= i.ref %>">Editar</a>
       <a class="botao botao-pequeno botao-contorno" href="/imoveis/<%= i.ref %>" target="_blank">Ver no site</a>
+      <% if (i.publicado !== false && i.status !== 'vendido') { const url = `${siteUrl}/imoveis/${i.ref}`; %>
+      <a class="botao botao-pequeno" href="https://wa.me/?text=<%= encodeURIComponent(mensagemImovel(i, url)) %>" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+      <button type="button" class="botao botao-pequeno botao-contorno" data-copiar="<%= url %>">Copiar link</button>
+      <% } %>
     </div>
   </li>
   <% }) %>

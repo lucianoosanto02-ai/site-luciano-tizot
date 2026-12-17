@@ -1,0 +1,33 @@
+<%- include('_topo') %>
+<div class="painel-cabeca"><h1>Negócios realizados</h1></div>
+<% if (msg) { %><p class="alerta" role="status"><%= msg %></p><% } %>
+<p class="suave">Imóveis que você já vendeu. Todos aparecem em /vendidos, sem valores. Na página inicial aparecem só os marcados com ★ (até 6). Evite fotos com crianças.</p>
+<form class="painel-form" method="post" action="/painel/vendidos" enctype="multipart/form-data">
+  <fieldset>
+    <legend>Adicionar vendido</legend>
+    <div class="linha-3">
+      <label class="campo"><span>Condomínio ou bairro</span><input name="local" maxlength="80" placeholder="Ex.: Belvedere II"></label>
+      <label class="campo"><span>Mês da venda</span><input name="data" type="month"></label>
+      <label class="campo"><span>Tipo</span><input name="tipo" maxlength="40" placeholder="Casa"></label>
+    </div>
+    <label class="campo"><span>Link do post no Instagram (opcional)</span><input name="link" placeholder="https://www.instagram.com/reel/..."></label>
+    <label class="campo campo-arquivo"><span>Foto</span><input type="file" name="foto" accept="image/*" required></label>
+  </fieldset>
+  <div class="painel-form-acoes"><button class="botao" type="submit">Adicionar</button></div>
+</form>
+<ul class="painel-lista">
+  <% vendidos.forEach(v => { %>
+  <li>
+    <% if (v.foto) { %><img src="/fotos/<%= v.foto %>-p.webp" alt=""><% } else { %><span class="sem-foto">Sem foto</span><% } %>
+    <div class="painel-lista-texto">
+      <p><strong><%= v.local || 'Local não informado' %></strong><% if (v.destaque) { %> <span class="suave">★ página inicial</span><% } %></p>
+      <p class="suave"><%= v.tipo || '' %> <%= mesAno(v.data) %> <% if (v.link) { %>· <a href="<%= v.link %>" target="_blank" rel="noopener">ver post</a><% } %></p>
+    </div>
+    <div class="painel-lista-acoes">
+      <form method="post" action="/painel/vendidos/destaque/<%= v.id %>"><input type="hidden" name="destaque" value="<%= v.destaque ? '' : '1' %>"><button class="link-botao" type="submit"><%= v.destaque ? '★ Tirar da página inicial' : '☆ Mostrar na página inicial' %></button></form>
+      <form method="post" action="/painel/vendidos/excluir/<%= v.id %>" data-confirmar="Remover este vendido do site?"><button class="link-botao perigo" type="submit">Remover</button></form>
+    </div>
+  </li>
+  <% }) %>
+</ul>
+<%- include('_rodape') %>

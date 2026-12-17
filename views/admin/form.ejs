@@ -13,7 +13,7 @@
     <div class="linha-3">
       <label class="campo"><span>Tipo</span><select name="tipo"><% TIPOS.forEach(t => { %><option <%= i.tipo===t?'selected':'' %>><%= t %></option><% }) %></select></label>
       <label class="campo"><span>Situação</span><select name="status"><% Object.entries(STATUS).forEach(([k,v]) => { %><option value="<%= k %>" <%= i.status===k?'selected':'' %>><%= v %></option><% }) %></select></label>
-      <label class="campo"><span>Preço (R$)</span><input name="preco" required inputmode="numeric" value="<%= i.preco ? Number(i.preco).toLocaleString('pt-BR') : '' %>" placeholder="Ex.: 4.900.000"></label>
+      <label class="campo"><span>Preço (R$)</span><input name="preco" inputmode="numeric" value="<%= i.preco ? Number(i.preco).toLocaleString('pt-BR') : '' %>" placeholder="Ex.: 4.900.000 (vazio = Sob consulta)"></label>
     </div>
     <div class="linha-3">
       <label class="campo"><span>Condomínio</span><input name="condominio" list="lista-condominios" value="<%= i.condominio || '' %>" placeholder="Ex.: Florais Itália"></label>
@@ -32,13 +32,19 @@
       <label class="campo"><span>Área construída (m²)</span><input name="areaConstruida" type="number" min="0" value="<%= i.areaConstruida || '' %>"></label>
       <label class="campo"><span>Terreno (m²)</span><input name="areaTerreno" type="number" min="0" value="<%= i.areaTerreno || '' %>"></label>
     </div>
+    <div class="linha-2">
+      <label class="campo"><span>Condomínio por mês (R$)</span><input name="taxaCondominio" inputmode="numeric" value="<%= i.taxaCondominio ? Number(i.taxaCondominio).toLocaleString('pt-BR') : '' %>" placeholder="Ex.: 1.450 (vazio = não mostra)"></label>
+      <label class="campo"><span>IPTU por ano (R$)</span><input name="iptu" inputmode="numeric" value="<%= i.iptu ? Number(i.iptu).toLocaleString('pt-BR') : '' %>" placeholder="Ex.: 9.800 (vazio = não mostra)"></label>
+    </div>
   </fieldset>
 
   <fieldset>
     <legend>Descrição</legend>
     <label class="campo"><span>Texto sobre o imóvel</span><textarea name="descricao" rows="6"><%= i.descricao || '' %></textarea></label>
     <label class="campo"><span>Destaques (um por linha)</span><textarea name="itens" rows="5" placeholder="Piscina aquecida&#10;Automação completa&#10;Energia solar"><%= (i.itens || []).join('\n') %></textarea></label>
-    <label class="campo"><span>Link do vídeo no YouTube (opcional)</span><input name="video" value="<%= i.video || '' %>" placeholder="https://youtu.be/..."></label>
+    <label class="campo"><span>Link do vídeo no YouTube ou Reels do Instagram (opcional)</span><input name="video" value="<%= i.video || '' %>" placeholder="https://www.instagram.com/reel/... ou https://youtu.be/..."></label>
+    <label class="campo"><span>Mapa (opcional)</span><input name="mapa" value="<%= i.mapa || '' %>" placeholder="Vazio = mostra o condomínio no mapa. Escreva ocultar para tirar o mapa.">
+      <small class="suave">Por segurança, o mapa mostra só a região do condomínio, nunca o endereço da casa.</small></label>
   </fieldset>
 
   <fieldset>

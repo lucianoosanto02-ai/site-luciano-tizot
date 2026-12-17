@@ -1,0 +1,31 @@
+<%
+  // Formulário "Me avise de novos imóveis". Já vem preenchido com a busca atual.
+  const f = typeof filtro !== 'undefined' ? filtro : {};
+  const st = typeof alertaStatus !== 'undefined' ? alertaStatus : '';
+%>
+<section class="alerta-novos" id="alerta" aria-labelledby="t-alerta">
+  <div class="alerta-novos-texto">
+    <p class="sobretitulo">Alerta de novos imóveis</p>
+    <h2 id="t-alerta">Seja o primeiro a saber</h2>
+    <p>Imóveis no perfil que você procura costumam ser negociados antes de chegar ao site. Deixe seu WhatsApp e eu te aviso pessoalmente quando entrar um que combine com a sua busca.</p>
+  </div>
+  <% if (st === 'ok') { %>
+    <p class="alerta-novos-ok" role="status">Pronto! Assim que entrar um imóvel com esse perfil, eu te aviso no WhatsApp.</p>
+  <% } else { %>
+  <form class="alerta-novos-form" method="post" action="/alerta">
+    <% if (st === 'erro') { %><p class="alerta-novos-erro" role="alert">Confira seu nome e o WhatsApp com DDD.</p><% } %>
+    <% if (st === 'limite') { %><p class="alerta-novos-erro" role="alert">Muitos pedidos seguidos. Tente mais tarde ou fale comigo pelo WhatsApp.</p><% } %>
+    <div class="linha-2">
+      <label class="campo"><span>Seu nome</span><input name="nome" required maxlength="60" autocomplete="name"></label>
+      <label class="campo"><span>WhatsApp com DDD</span><input name="whatsapp" required maxlength="20" inputmode="tel" autocomplete="tel" placeholder="(65) 99999-9999"></label>
+    </div>
+    <label class="escondido" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
+    <input type="hidden" name="tipo" value="<%= f.tipo || '' %>">
+    <input type="hidden" name="local" value="<%= f.local || '' %>">
+    <input type="hidden" name="precoMax" value="<%= f.precoMax || '' %>">
+    <input type="hidden" name="suites" value="<%= f.suites || '' %>">
+    <button class="botao botao-ipe" type="submit">Quero ser avisado</button>
+    <p class="nota">Uso seu contato só para avisar sobre imóveis. Sem listas, sem spam.</p>
+  </form>
+  <% } %>
+</section>

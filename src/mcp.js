@@ -28,7 +28,10 @@ const camposImovel = {
   areaTerreno: z.number().nonnegative().describe('Área do terreno em m²'),
   descricao: z.string().max(6000).describe('Texto do anúncio. Parágrafos separados por linha em branco.'),
   itens: z.array(z.string().max(200)).max(60).describe('Destaques curtos, ex.: ["Piscina aquecida", "Energia solar"]'),
-  video: z.string().max(300).describe('Link do YouTube (opcional)'),
+  video: z.string().max(300).describe('Link do YouTube ou do Reels do Instagram (opcional)'),
+  taxaCondominio: z.number().int().nonnegative().describe('Taxa de condomínio por mês, em reais (0 = não mostrar)'),
+  iptu: z.number().int().nonnegative().describe('IPTU por ano, em reais (0 = não mostrar)'),
+  mapa: z.string().max(160).describe('Vazio = mapa mostra o condomínio. Outro texto = local mostrado no mapa. "ocultar" = sem mapa.'),
   destaque: z.boolean().describe('Mostrar entre os destaques da página inicial'),
   publicado: z.boolean().describe('Mostrar no site (false = rascunho escondido)'),
 };
@@ -114,7 +117,7 @@ export function criarServidorMcp (servicos, { urlBase = '' } = {}) {
     annotations: { readOnlyHint: true },
   }, seguro(async ({ ref }) => {
     const i = await servicos.obter(ref);
-    return resposta(`Imóvel ${i.ref}.`, { ...resumo(i, urlBase), descricao: i.descricao, itens: i.itens, video: i.video, criadoEm: i.criadoEm });
+    return resposta(`Imóvel ${i.ref}.`, { ...resumo(i, urlBase), descricao: i.descricao, itens: i.itens, video: i.video, taxaCondominio: i.taxaCondominio, iptu: i.iptu, mapa: i.mapa, criadoEm: i.criadoEm });
   }));
 
   mcp.registerTool('cadastrar_imovel', {
@@ -210,9 +213,64 @@ export function criarServidorMcp (servicos, { urlBase = '' } = {}) {
       bio: z.string().max(3000).optional().describe('Texto da seção Sobre'),
       faq: z.array(z.object({ pergunta: z.string(), resposta: z.string() })).max(20).optional(),
       google: z.object({ nota: z.string(), total: z.number(), link: z.string() }).optional(),
+      escritorio: z.object({ nome: z.string(), endereco: z.string() }).optional()
+        .describe('Escritório onde atende: nome como aparece no Google Maps e endereço. Aparece no site com mapa e botão "Como chegar".'),
+      depoimentos: z.array(z.object({ nome: z.string(), local: z.string().optional(), texto: z.string() })).max(12).optional()
+        .describe('Depoimentos de clientes (só com autorização deles). local = condomínio, opcional.'),
+      videos: z.array(z.object({ link: z.string(), legenda: z.string().optional() })).max(8).optional()
+        .describe('Depoimentos em vídeo: links do Reels do Instagram ou do YouTube, com legenda (ex.: "Fernanda e Sérgio, Belvedere I").'),
     },
     annotations: { idempotentHint: true },
   }, seguro(async (dados) => resposta('Perfil atualizado.', await servicos.atualizarPerfil(dados))));
+
+  mcp.registerTool('listar_vendidos', {
+    title: 'Listar negócios realizados',
+    description: 'Mostra os imóveis vendidos exibidos como prova social (foto, local, mês e link do post).',
+    inputSchema: {},
+    annotations: { readOnlyHint: true },
+  }, seguro(async () => resposta('Negócios realizados.', { vendidos: await servicos.listarVendidos() })));
+
+  mcp.registerTool('adicionar_vendido', {
+    title: 'Adicionar negócio realizado',
+    description: 'Adiciona um imóvel vendido à seção "Negócios realizados" do site. Não mostra valores. ' +
+      'Não use fotos com crianças ou com o rosto de clientes sem autorização.',
+    inputSchema: {
+      foto: z.string().url().optional().describe('Link https direto da foto (ex.: og:image do post do Instagram)'),
+      base64: z.string().max(28_000_000).optional().describe('Foto em base64, se não houver link'),
+      local: z.string().max(80).describe('Condomínio ou bairro, ex.: "Belvedere II". Vazio se não souber.'),
+      data: z.string().regex(/^\d{4}-\d{2}$/).describe('Mês da venda, formato AAAA-MM'),
+      link: z.string().max(300).optional().describe('Link do post no Instagram'),
+      tipo: z.string().max(40).optional().describe('Ex.: Casa, Apartamento'),
+    },
+  }, seguro(async ({ foto, base64, ...dados }) => {
+    if (!foto === !base64) throw new ErroDeUso('Envie a foto por link ou por base64, apenas um dos dois.');
+    const buffer = foto ? await baixarImagem(foto) : Buffer.from(base64.replace(/^data:[^,]+,/, ''), 'base64');
+    const v = await servicos.adicionarVendido(dados, buffer);
+    return resposta('Negócio realizado adicionado.', v);
+  }));
+
+  mcp.registerTool('destacar_vendido', {
+    title: 'Destacar negócio realizado na página inicial',
+    description: 'Liga ou desliga o destaque de um vendido. A página inicial mostra só os destacados (máximo 6); todos continuam em /vendidos.',
+    inputSchema: { id: z.string().max(20), destaque: z.boolean() },
+    annotations: { idempotentHint: true },
+  }, seguro(async ({ id, destaque }) => resposta(destaque ? 'Destacado.' : 'Destaque removido.', await servicos.destacarVendido(id, destaque))));
+
+  mcp.registerTool('remover_vendido', {
+    title: 'Remover negócio realizado',
+    inputSchema: { id: z.string().max(20) },
+    annotations: { destructiveHint: true },
+  }, seguro(async ({ id }) => resposta('Removido.', await servicos.removerVendido(id))));
+
+  mcp.registerTool('listar_alertas', {
+    title: 'Listar pedidos de alerta',
+    description: 'Mostra os visitantes que pediram pelo site para ser avisados de novos imóveis (nome, WhatsApp e o que procuram).',
+    inputSchema: {},
+    annotations: { readOnlyHint: true },
+  }, seguro(async () => {
+    const alertas = await servicos.listarAlertas();
+    return resposta(`${alertas.length} pedido(s) de alerta.`, { alertas });
+  }));
 
   return mcp;
 }

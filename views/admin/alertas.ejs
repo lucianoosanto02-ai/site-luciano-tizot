@@ -1,0 +1,24 @@
+<%- include('_topo') %>
+<div class="painel-cabeca"><h1>Alertas de novos imóveis</h1></div>
+<% if (msg) { %><p class="alerta" role="status"><%= msg %></p><% } %>
+<p class="suave">Clientes que pediram para ser avisados pelo site. Quando entrar um imóvel no perfil deles, clique em "Avisar no WhatsApp": a mensagem já vem escrita com os links.</p>
+<% if (!alertas.length) { %><p class="vazio">Nenhum pedido ainda.</p><% } %>
+<ul class="painel-lista painel-alertas">
+  <% alertas.forEach(a => { %>
+  <li>
+    <div class="painel-lista-texto">
+      <p><strong><%= a.nome %></strong> <span class="suave">· <%= a.whatsapp %> · pedido em <%= new Date(a.criadoEm).toLocaleDateString('pt-BR') %></span></p>
+      <p class="suave">Procura: <%= a.tipo || 'qualquer tipo' %><% if (a.localNome) { %> em <%= a.localNome %><% } %><% if (a.precoMax) { %>, até <%= precoCurto(a.precoMax) %><% } %><% if (a.suites) { %>, <%= a.suites %>+ suítes<% } %>.</p>
+      <p>
+        <% if (a.novos.length) { %><span class="status status-disponivel"><%= plural(a.novos.length, 'imóvel novo', 'imóveis novos') %> no perfil</span><% } %>
+        <span class="status"><%= plural(a.combinam.length, 'imóvel combina', 'imóveis combinam') %></span>
+      </p>
+    </div>
+    <div class="painel-lista-acoes">
+      <a class="botao botao-pequeno" target="_blank" rel="noopener" href="<%= a.link %>">Avisar no WhatsApp</a>
+      <form method="post" action="/painel/alertas/excluir/<%= a.id %>" data-confirmar="Remover o pedido de <%= a.nome %>?"><button class="link-botao perigo" type="submit">Remover</button></form>
+    </div>
+  </li>
+  <% }) %>
+</ul>
+<%- include('_rodape') %>
