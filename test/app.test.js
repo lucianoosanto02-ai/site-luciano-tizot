@@ -154,7 +154,7 @@ test('depoimento, CRECI e mapas na página inicial', async (t) => {
   assert.match(home, /avaliações/);
   assert.match(home, /Conheço cada quadra/);
   assert.match(home, /\/static\/img\/mapas\/supremo-italia-p\.webp/);
-  assert.match(home, /Alphaville/);
+  assert.match(home, /florais-italia-p\.webp/);
   // Vídeos ficam guardados no perfil, mas não aparecem mais na página inicial
   const perfil = await app.store.lerPerfil();
   assert.deepEqual(perfil.videos.map((v) => v.legenda), ['Fernanda e Sérgio, Belvedere I']);

@@ -57,7 +57,7 @@
   </section>
 
   <% // Condomínios escolhidos pelo Luciano; sem mapa ainda, o quadro mostra só o nome
-     const mapasHome = ['Supremo Itália', 'Florais Itália', 'Alphaville', 'Florais do Parque']
+     const mapasHome = ['Supremo Itália', 'Florais Itália', 'Belvedere', 'Florais do Parque']
        .map(nome => ({ nome, mapa: mapaCondominio(nome), link: mapaCondominio(nome) ? `/condominios/${slug(nome)}` : `/imoveis?local=${encodeURIComponent(nome)}` }));
      const dep = (p.depoimentos || [])[0]; %>
   <section class="secao largura conheco" id="confianca" aria-labelledby="t-confianca">
