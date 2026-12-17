@@ -265,6 +265,9 @@ export function criarServicos (store) {
       if (tem('google')) {
         novo.google = { nota: texto(d.google?.nota, 4), total: numero(d.google?.total), link: texto(d.google?.link, 300) };
       }
+      if (tem('escritorio')) {
+        novo.escritorio = { nome: texto(d.escritorio?.nome, 100), endereco: texto(d.escritorio?.endereco, 200) };
+      }
       if (tem('depoimentos')) {
         novo.depoimentos = (d.depoimentos || []).map((x) => ({ nome: texto(x.nome, 60), local: texto(x.local, 80), texto: texto(x.texto, 800) }))
           .filter((x) => x.nome && x.texto).slice(0, 12);

@@ -213,6 +213,8 @@ export function criarServidorMcp (servicos, { urlBase = '' } = {}) {
       bio: z.string().max(3000).optional().describe('Texto da seção Sobre'),
       faq: z.array(z.object({ pergunta: z.string(), resposta: z.string() })).max(20).optional(),
       google: z.object({ nota: z.string(), total: z.number(), link: z.string() }).optional(),
+      escritorio: z.object({ nome: z.string(), endereco: z.string() }).optional()
+        .describe('Escritório onde atende: nome como aparece no Google Maps e endereço. Aparece no site com mapa e botão "Como chegar".'),
       depoimentos: z.array(z.object({ nome: z.string(), local: z.string().optional(), texto: z.string() })).max(12).optional()
         .describe('Depoimentos de clientes (só com autorização deles). local = condomínio, opcional.'),
       videos: z.array(z.object({ link: z.string(), legenda: z.string().optional() })).max(8).optional()

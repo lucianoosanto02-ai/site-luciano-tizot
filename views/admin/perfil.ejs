@@ -30,6 +30,10 @@
       <label class="campo"><span>E-mail</span><input name="email" type="email" value="<%= p.email || '' %>"></label>
       <label class="campo"><span>Instagram</span><input name="instagram" value="<%= p.instagram || '' %>" placeholder="seuperfil"></label>
     </div>
+    <div class="linha-2">
+      <label class="campo"><span>Escritório (nome no Google Maps)</span><input name="escritorioNome" maxlength="100" value="<%= p.escritorio?.nome || '' %>" placeholder="Ex.: Império Imóveis de Luxo"></label>
+      <label class="campo"><span>Endereço do escritório</span><input name="escritorioEndereco" maxlength="200" value="<%= p.escritorio?.endereco || '' %>" placeholder="Rua, número, bairro, cidade - UF, CEP"></label>
+    </div>
   </fieldset>
   <fieldset>
     <legend>Avaliações no Google (opcional)</legend>

@@ -173,6 +173,23 @@
     </div>
   </section>
 
+  <% const esc = escritorioMapa(p.escritorio); %>
+  <% if (esc) { %>
+  <section class="secao largura escritorio" id="escritorio" aria-labelledby="t-escritorio">
+    <div class="escritorio-texto">
+      <p class="sobretitulo">Onde estamos</p>
+      <h2 id="t-escritorio">Venha tomar um café</h2>
+      <% if (p.escritorio.nome) { %><p><strong><%= p.escritorio.nome %></strong><br><span class="suave">Sede em parceria</span></p><% } %>
+      <p><%= p.escritorio.endereco %></p>
+      <div class="escritorio-botoes">
+        <a class="botao" href="<%= esc.rota %>" target="_blank" rel="noopener">Como chegar</a>
+        <a class="botao botao-claro" target="_blank" rel="noopener" href="<%= linkWhats(p.whatsapp, `Olá, ${nomes[0]}! Gostaria de marcar uma conversa no seu escritório.`) %>">Marcar horário</a>
+      </div>
+    </div>
+    <div class="escritorio-mapa mapa-quadro"><iframe src="<%= esc.embed %>" title="Mapa do escritório" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+  </section>
+  <% } %>
+
   <% if (p.faq && p.faq.length) { %>
   <section class="secao largura perguntas" id="perguntas" aria-labelledby="t-perguntas">
     <h2 id="t-perguntas">Perguntas frequentes</h2>

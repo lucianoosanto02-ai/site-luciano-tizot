@@ -15,6 +15,7 @@
         <li><a target="_blank" rel="noopener" href="<%= linkWhats(p.whatsapp, msgPadrao) %>">WhatsApp <%= p.whatsapp %></a></li>
         <% if (p.email) { %><li><a href="mailto:<%= p.email %>"><%= p.email %></a></li><% } %>
         <% if (p.instagram) { %><li><a target="_blank" rel="noopener" href="https://instagram.com/<%= p.instagram %>">Instagram @<%= p.instagram %></a></li><% } %>
+        <% if (p.escritorio && p.escritorio.endereco) { %><li><a target="_blank" rel="noopener" href="<%= escritorioMapa(p.escritorio).rota %>"><%= p.escritorio.endereco %></a></li><% } %>
         <% if (p.cidade) { %><li><%= p.cidade %></li><% } %>
       </ul>
     </div>

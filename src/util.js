@@ -111,3 +111,10 @@ export function mapaCondominio (nome) {
   if (!s) return null;
   return MAPAS.find((m) => m.nomes.includes(s)) || null;
 }
+
+// Escritório: mapa e link de rota do Google Maps (sem chave de API)
+export function escritorioMapa (e) {
+  if (!e || !e.endereco) return null;
+  const q = encodeURIComponent([e.nome, e.endereco].filter(Boolean).join(', '));
+  return { embed: `https://maps.google.com/maps?q=${q}&z=16&output=embed`, rota: `https://www.google.com/maps/dir/?api=1&destination=${q}` };
+}

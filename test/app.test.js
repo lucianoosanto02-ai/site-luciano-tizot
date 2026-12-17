@@ -204,3 +204,12 @@ test('mapas dos condomínios', async (t) => {
   assert.equal(mapaCondominio('Condomínio Belvedere 2').arquivo, 'belvedere-ii');
   assert.equal(mapaCondominio('Florais Itália'), null);
 });
+
+test('escritório com mapa e botão Como chegar', async (t) => {
+  const app = await montar(t);
+  await app.servicos.atualizarPerfil({ escritorio: { nome: 'Império Imóveis de Luxo', endereco: 'Rua Perugia, 90 - Jardim Itália, Cuiabá - MT' } });
+  const home = (await app.inject('/')).body;
+  assert.match(home, /Onde estamos/);
+  assert.match(home, /google\.com\/maps\/dir\/\?api=1&amp;destination=Imp%C3%A9rio/);
+  assert.match(home, /Rua Perugia, 90/);
+});

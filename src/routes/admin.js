@@ -205,6 +205,7 @@ export default async function rotasAdmin (app) {
     }).filter((v) => v.link);
     await servicos.atualizarPerfil({
       ...c, faq, depoimentos, videos, google: { nota: c.googleNota, total: c.googleTotal, link: c.googleLink },
+      escritorio: { nome: c.escritorioNome, endereco: c.escritorioEndereco },
     }, { novaFoto: porCampo.foto, novaCapa: porCampo.capa, removerCapa: c.removerCapa === 'on' });
     return irPara(reply, '/painel/perfil', 'Dados salvos.');
   });
