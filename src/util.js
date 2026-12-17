@@ -98,6 +98,7 @@ export const MAPAS = [
   { arquivo: 'florais-do-parque', nome: 'Florais do Parque', nomes: ['florais-do-parque'] },
   { arquivo: 'florais-dos-lagos', nome: 'Florais dos Lagos', nomes: ['florais-dos-lagos'] },
   { arquivo: 'florais-do-valle', nome: 'Florais do Valle', nomes: ['florais-do-valle', 'florais-do-vale'] },
+  { arquivo: 'florais-italia', nome: 'Florais Itália', nomes: ['florais-italia'] },
   { arquivo: 'florais-esmeralda', nome: 'Florais Esmeralda', nomes: ['florais-esmeralda'] },
   { arquivo: 'florais-safira', nome: 'Florais Safira', nomes: ['florais-safira'] },
   { arquivo: 'primor-das-torres', nome: 'Primor das Torres', nomes: ['primor-das-torres'] },

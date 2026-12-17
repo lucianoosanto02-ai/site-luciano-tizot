@@ -200,7 +200,8 @@ test('mapas dos condomínios', async (t) => {
   const { mapaCondominio } = await import('../src/util.js');
   assert.equal(mapaCondominio('Belvedere I').arquivo, 'belvedere');
   assert.equal(mapaCondominio('Condomínio Belvedere 2').arquivo, 'belvedere-ii');
-  assert.equal(mapaCondominio('Florais Itália'), null);
+  assert.equal(mapaCondominio('Florais Itália').arquivo, 'florais-italia');
+  assert.equal(mapaCondominio('Alphaville'), null);
 });
 
 test('escritório com mapa e botão Como chegar', async (t) => {
