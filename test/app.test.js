@@ -140,7 +140,7 @@ test('alerta de novos imóveis: visitante pede, painel mostra e o robô é ignor
   assert.doesNotMatch(painel, /Robo/);
 });
 
-test('depoimentos e CRECI aparecem na página inicial', async (t) => {
+test('depoimento, CRECI e mapas na página inicial', async (t) => {
   const app = await montar(t);
   const sessao = await entrar(app);
   const { payload, headers } = multipart([['nome', 'Luciano Tizot'], ['whatsapp', '+55 65 99999-0000'], ['creci', 'CRECI-MT 17521'],
@@ -151,10 +151,12 @@ test('depoimentos e CRECI aparecem na página inicial', async (t) => {
   assert.match(home, /Atendimento impecável/);
   assert.match(home, /Florais Itália/);
   assert.match(home, /CRECI-MT 17521/);
-  assert.match(home, /12 avaliações no Google/);
-  assert.match(home, /instagram\.com\/reel\/DRufffEDheI\/embed/);
-  assert.match(home, /Fernanda e Sérgio, Belvedere I/);
-  assert.doesNotMatch(home, /nao-e-video/);
+  assert.match(home, /avaliações/);
+  assert.match(home, /Conheço cada quadra/);
+  assert.match(home, /\/static\/img\/mapas\/supremo-italia-p\.webp/);
+  // Vídeos ficam guardados no perfil, mas não aparecem mais na página inicial
+  const perfil = await app.store.lerPerfil();
+  assert.deepEqual(perfil.videos.map((v) => v.legenda), ['Fernanda e Sérgio, Belvedere I']);
 });
 
 test('negócios realizados: painel adiciona, site mostra sem valores, painel remove', async (t) => {

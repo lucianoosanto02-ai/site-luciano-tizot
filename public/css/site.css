@@ -475,3 +475,20 @@ a.selo:hover { border-color: var(--ouro-escuro); }
 .escritorio-mapa { min-height: 340px; }
 .escritorio-mapa iframe { width: 100%; height: 100%; min-height: 340px; border: 0; }
 @media (max-width: 800px) { .escritorio { grid-template-columns: 1fr; gap: 1.5rem; } }
+
+/* ---------- Por que comprar comigo: mapas ---------- */
+.conheco { display: grid; grid-template-columns: 1fr 1.25fr; gap: 4rem; align-items: center; }
+.conheco h2 { font-weight: 400; line-height: 1.12; margin: .6rem 0 1.2rem; }
+.conheco h2 em { color: #CFA24A; }
+.conheco-texto > p { color: rgba(255,255,255,.62); font-weight: 300; line-height: 1.8; }
+.conheco-frase { margin: 2.2rem 0 0; padding-left: 1.4rem; border-left: 1px solid #CFA24A; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.45rem; color: #e9e4d8; line-height: 1.5; }
+.conheco-frase cite { display: block; font-family: inherit; font-style: normal; font-family: 'Jost', sans-serif; font-size: .78rem; letter-spacing: .2em; color: #CFA24A; margin-top: .8rem; text-transform: uppercase; }
+.conheco-links { margin-top: 2rem; }
+.conheco-mapas { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.conheco-mapas a { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid rgba(207,162,74,.22); background: #131417; }
+.conheco-mapas a::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(8,9,11,.95), rgba(8,9,11,0) 60%); }
+.conheco-mapas img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) sepia(.35) brightness(.42) contrast(1.15); transition: filter .4s, transform .6s; }
+.conheco-mapas a:hover img, .conheco-mapas a:focus-visible img { filter: grayscale(.4) sepia(.2) brightness(.65); transform: scale(1.04); }
+.conheco-mapas span { position: absolute; z-index: 1; left: 1rem; bottom: .9rem; font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; color: #fff; }
+.conheco-mapas small { display: block; font-family: 'Jost', sans-serif; font-size: .66rem; letter-spacing: .25em; color: #CFA24A; text-transform: uppercase; }
+@media (max-width: 900px) { .conheco { grid-template-columns: 1fr; gap: 2rem; } }

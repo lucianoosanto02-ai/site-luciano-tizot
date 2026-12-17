@@ -56,54 +56,23 @@
     </div>
   </section>
 
-  <section class="secao largura confianca" id="confianca" aria-labelledby="t-confianca">
-    <div class="secao-cabeca">
-      <h2 id="t-confianca">Por que comprar comigo</h2>
-    </div>
-    <div class="confianca-selos">
-      <% if (p.google && p.google.nota && p.google.total) { %>
-        <a class="selo selo-google" href="<%= p.google.link || '#' %>" target="_blank" rel="noopener">
-          <span class="selo-numero"><%= p.google.nota %></span>
-          <span><span class="estrelas" aria-hidden="true">★★★★★</span><br><%= p.google.total %> avaliações no Google</span>
-        </a>
+  <% const mapasHome = ['supremo-italia', 'belvedere', 'florais-do-valle', 'florais-cuiaba'].map(a => MAPAS.find(m => m.arquivo === a)).filter(Boolean);
+     const dep = (p.depoimentos || [])[0]; %>
+  <section class="secao largura conheco" id="confianca" aria-labelledby="t-confianca">
+    <div class="conheco-texto">
+      <p class="sobretitulo">Por que comprar comigo</p>
+      <h2 id="t-confianca">Conheço cada quadra<br>dos condomínios <em>onde atuo</em></h2>
+      <p>Antes da visita, você já sabe a posição do lote, o sol da tarde, a distância da portaria e do lazer. É assim que ajudo meus clientes a escolher com segurança.</p>
+      <% if (dep) { %>
+      <blockquote class="conheco-frase">“<%= dep.texto %>”<cite><%= dep.nome %><% if (dep.local) { %> · <%= dep.local %><% } %></cite></blockquote>
       <% } %>
-      <% if (p.creci) { %>
-        <div class="selo">
-          <span class="selo-titulo">Corretor credenciado</span>
-          <span><%= p.creci %></span>
-        </div>
-      <% } %>
-      <div class="selo">
-        <span class="selo-titulo">Atendimento direto</span>
-        <span>Você fala sempre comigo, da primeira visita à escritura.</span>
-      </div>
-      <a class="selo" href="<%= SIGILO.caminho %>">
-        <span class="selo-titulo"><%= SIGILO.nome %></span>
-        <span>Imóveis comprados e vendidos com sigilo, sem anúncio público.</span>
-      </a>
+      <p class="conheco-links"><a class="link-seta" href="/mapas">Ver os mapas de todos os condomínios</a></p>
     </div>
-    <% const videos = (p.videos || []).map(v => ({ ...v, e: videoEmbed(v.link) })).filter(v => v.e); %>
-    <% if (videos.length) { %>
-      <h3 class="confianca-sub">Histórias de clientes</h3>
-      <div class="videos-clientes">
-        <% videos.forEach(v => { %>
-          <figure class="video-cliente">
-            <div class="video <%= v.e.vertical ? 'video-vertical' : '' %>"><iframe src="<%= v.e.url %>" title="<%= v.legenda || 'Depoimento de cliente' %>" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-            <% if (v.legenda) { %><figcaption><%= v.legenda %></figcaption><% } %>
-          </figure>
-        <% }) %>
-      </div>
-    <% } %>
-    <% if (p.depoimentos && p.depoimentos.length) { %>
-      <div class="depoimentos">
-        <% p.depoimentos.forEach(d => { %>
-          <figure class="depoimento">
-            <blockquote><p><%= d.texto %></p></blockquote>
-            <figcaption><strong><%= d.nome %></strong><% if (d.local) { %><span class="suave"> · <%= d.local %></span><% } %></figcaption>
-          </figure>
-        <% }) %>
-      </div>
-    <% } %>
+    <div class="conheco-mapas">
+      <% mapasHome.forEach(m => { %>
+      <a href="/condominios/<%= m.arquivo %>"><img src="/static/img/mapas/<%= m.arquivo %>-p.webp" alt="Mapa do <%= m.nome %>" loading="lazy"><span><small>Mapa</small><%= m.nome %></span></a>
+      <% }) %>
+    </div>
   </section>
 
   <section class="secao-escura" id="encontro" aria-labelledby="t-encontro">
