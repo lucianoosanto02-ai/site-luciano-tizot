@@ -91,3 +91,10 @@ document.querySelectorAll('form[enctype="multipart/form-data"]').forEach((form) 
     }
   });
 });
+
+// Copiar o link do imóvel para mandar ao cliente
+document.querySelectorAll('[data-copiar]').forEach((b) => b.addEventListener('click', async () => {
+  const texto = b.textContent;
+  try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = 'Link copiado!'; } catch { window.prompt('Copie o link:', b.dataset.copiar); }
+  setTimeout(() => { b.textContent = texto; }, 2000);
+}));

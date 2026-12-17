@@ -5,7 +5,8 @@
    const mapa = mapaEmbed(i);
    const planta = mapaCondominio(i.condominio);
    const lugar = i.condominio || i.bairro; %>
-<%- include('partials/head', { descricao: `${i.titulo} em ${i.condominio || i.bairro}, ${i.cidade}. ${formatarPreco(i.preco)}.`, ogImagem: i.fotos[0] ? `/fotos/${i.fotos[0]}.webp` : '' }) %>
+<% const urlImovel = `${typeof siteUrl !== 'undefined' ? siteUrl : ''}/imoveis/${i.ref}`; %>
+<%- include('partials/head', { descricao: `${i.condominio || i.bairro}, ${i.cidade}. ${formatarPreco(i.preco)}. Ref. ${i.ref}.`, ogTitulo: i.titulo, ogUrl: `/imoveis/${i.ref}`, ogImagem: i.fotos[0] ? `/imoveis/${i.ref}/capa.jpg` : '' }) %>
 <main class="pagina-imovel">
   <div class="largura">
     <p class="migalha"><a href="/imoveis">Imóveis</a> / <% if (i.condominio) { %><a href="/condominios/<%= slug(i.condominio) %>"><%= i.condominio %></a> / <% } %>Ref. <%= i.ref %></p>
@@ -145,6 +146,7 @@
           <p><strong><%= p.nome %></strong><br><span class="suave"><%= p.creci %></span></p>
         </div>
         <p class="nota">Ref. <%= i.ref %></p>
+        <button type="button" class="link-botao compartilhar" data-compartilhar data-url="<%= urlImovel %>" data-titulo="<%= i.titulo %>" data-texto="<%= mensagemImovel(i, urlImovel) %>">Compartilhar este imóvel</button>
       </div>
       <a class="caixa-sigilo" href="<%= SIGILO.caminho %>">
         <span class="sobretitulo"><%= SIGILO.nome %></span>

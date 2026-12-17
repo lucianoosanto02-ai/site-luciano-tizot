@@ -175,3 +175,12 @@
     document.addEventListener('fullscreenchange', () => { x = 0; y = 0; zoom(1); });
   });
 })();
+
+// Botão "Compartilhar este imóvel": menu do celular; no computador, copia o link
+document.querySelectorAll('[data-compartilhar]').forEach((b) => b.addEventListener('click', async () => {
+  const { url, titulo, texto } = b.dataset;
+  if (navigator.share) { try { await navigator.share({ title: titulo, text: texto.replace(url, '').trim(), url }); } catch {} return; }
+  const original = b.textContent;
+  try { await navigator.clipboard.writeText(url); b.textContent = 'Link copiado!'; } catch { window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank'); }
+  setTimeout(() => { b.textContent = original; }, 2000);
+}));

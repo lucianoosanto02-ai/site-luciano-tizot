@@ -493,3 +493,4 @@ a.selo:hover { border-color: var(--ouro-escuro); }
 .conheco-mapas small { display: block; font-family: 'Jost', sans-serif; font-size: .66rem; letter-spacing: .25em; color: #CFA24A; text-transform: uppercase; }
 @media (max-width: 900px) { .conheco { grid-template-columns: 1fr; gap: 2rem; } }
 .conheco-mapas a.sem-mapa { background: radial-gradient(circle at 70% 20%, rgba(207,162,74,.14), transparent 55%), repeating-linear-gradient(135deg, rgba(207,162,74,.05) 0 1px, transparent 1px 18px), #101114; }
+.compartilhar { display: block; margin: .6rem auto 0; color: var(--ouro); font-size: .85rem; letter-spacing: .04em; }

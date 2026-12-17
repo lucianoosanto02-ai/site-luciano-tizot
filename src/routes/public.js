@@ -1,3 +1,6 @@
+import sharp from 'sharp';
+import { join } from 'node:path';
+import { readFile, writeFile, access } from 'node:fs/promises';
 // Páginas que os clientes veem.
 import { slug, publico, TIPOS, ORDENS, SIGILO, MAPAS, mapaCondominio } from '../util.js';
 
@@ -108,6 +111,22 @@ export default async function rotasPublicas (app) {
       .sort((a, b) => Math.abs(a.preco - imovel.preco) - Math.abs(b.preco - imovel.preco))
       .slice(0, 3);
     return reply.view('imovel.ejs', { perfil: req.perfil, titulo: imovel.titulo, imovel, semelhantes });
+  });
+
+  // Foto de capa em JPEG 1200x630 para a prévia do link no WhatsApp/Facebook (gerada uma vez e guardada)
+  app.get('/imoveis/:ref/capa.jpg', async (req, reply) => {
+    const ref = String(req.params.ref).toUpperCase();
+    const imovel = (await store.listarImoveis()).find((i) => i.ref === ref && i.publicado !== false);
+    const id = imovel?.fotos?.[0];
+    if (!id || !/^[\w-]+$/.test(id)) return reply.callNotFound();
+    const destino = join(store.pastaFotos, `${id}-og.jpg`);
+    let jpg = await readFile(destino).catch(() => null);
+    if (!jpg) {
+      const origem = await access(join(store.pastaFotos, `${id}-m.webp`)).then(() => `${id}-m.webp`, () => `${id}.webp`);
+      jpg = await sharp(join(store.pastaFotos, origem)).resize(1200, 630, { fit: 'cover' }).jpeg({ quality: 80, mozjpeg: true }).toBuffer();
+      await writeFile(destino, jpg).catch(() => {});
+    }
+    return reply.type('image/jpeg').header('Cache-Control', 'public, max-age=86400').send(jpg);
   });
 
   app.get('/condominios/:local', async (req, reply) => {

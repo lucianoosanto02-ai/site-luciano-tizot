@@ -41,6 +41,10 @@ export async function construirApp ({
   // Em segundo plano, sem atrasar a abertura do site
   app.servicos.completarTamanhos().catch((err) => app.log.warn(err, 'não consegui completar os tamanhos das fotos'));
   app.decorate('tokenMcp', tokenMcp);
+  // Endereço público do site, para links completos (prévia do WhatsApp, botão de compartilhar)
+  app.addHook('preHandler', async (req, reply) => {
+    reply.locals = { ...reply.locals, siteUrl: urlBase.replace(/\/$/, '') || `${req.protocol}://${req.host}` };
+  });
 
   await app.register(fastifyCookie, { secret: segredoCookie });
   await app.register(fastifyFormbody);

@@ -122,3 +122,9 @@ export function escritorioMapa (e) {
 
 // Muda a cada vez que o servidor inicia: força o navegador a baixar o CSS/JS novo depois de cada publicação
 export const VERSAO = Date.now().toString(36);
+
+// Mensagem pronta para mandar um imóvel a um cliente pelo WhatsApp (o link gera a prévia com a foto)
+export function mensagemImovel (i, url) {
+  const onde = i.condominio || i.bairro;
+  return `${i.titulo}${onde ? ` (${onde})` : ''}. ${formatarPreco(i.preco)}.\nVeja fotos e detalhes: ${url}`;
+}

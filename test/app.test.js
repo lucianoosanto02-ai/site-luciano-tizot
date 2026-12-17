@@ -73,6 +73,17 @@ test('cadastra imóvel com foto, aparece no site e some quando vendido', async (
   assert.match(pagina.body, /R\$\s4\.500\.000/);
   assert.match((await app.inject('/imoveis?local=florais-italia')).body, /Casa de teste/);
 
+  // Link para mandar ao cliente: prévia com foto (link completo) e botões no painel
+  assert.match(pagina.body, /<meta property="og:image" content="http:\/\/localhost(:\d+)?\/imoveis\/LT-1001\/capa\.jpg">/);
+  assert.match(pagina.body, /og:url" content="http:\/\/localhost(:\d+)?\/imoveis\/LT-1001"/);
+  const capa = await app.inject('/imoveis/LT-1001/capa.jpg');
+  assert.equal(capa.statusCode, 200);
+  assert.equal(capa.headers['content-type'], 'image/jpeg');
+  assert.equal((await sharp(capa.rawPayload).metadata()).width, 1200);
+  const lista = (await app.inject({ url: '/painel', cookies })).body;
+  assert.match(lista, /wa\.me\/\?text=Casa%20de%20teste/);
+  assert.match(lista, /data-copiar="http:\/\/localhost(:\d+)?\/imoveis\/LT-1001"/);
+
   const venda = multipart([...campos.filter(([k]) => k !== 'status' && k !== 'ref'), ['ref', 'LT-1001'], ['status', 'vendido']]);
   await app.inject({ method: 'POST', url: '/painel/salvar', ...venda, cookies });
   assert.doesNotMatch((await app.inject('/imoveis')).body, /Casa de teste/);
