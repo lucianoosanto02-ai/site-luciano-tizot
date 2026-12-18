@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="/static/css/site.css?v=<%= VERSAO %>">
 <% const base = typeof siteUrl !== 'undefined' ? siteUrl : ''; const abs = (u) => /^https?:/.test(u) ? u : base + u; %>
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="<%= p.nome %>">
+<meta property="og:site_name" content="<%= p.nome %> Imóveis">
 <meta property="og:title" content="<%= typeof ogTitulo !== 'undefined' && ogTitulo ? ogTitulo : tituloPagina %>">
 <% if (typeof descricao !== 'undefined' && descricao) { %><meta property="og:description" content="<%= descricao %>"><% } %>
 <% if (typeof ogUrl !== 'undefined' && ogUrl) { %><meta property="og:url" content="<%= abs(ogUrl) %>"><link rel="canonical" href="<%= abs(ogUrl) %>"><% } %>
