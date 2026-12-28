@@ -8,7 +8,7 @@
 <% if (p.capa) { %>
 <section class="capa capa-retrato">
   <div class="capa-retrato-foto">
-    <img src="/fotos/<%= p.capa %>.webp" alt="<%= p.nome %>" fetchpriority="high">
+    <img src="/fotos/<%= p.capa %>.webp" srcset="<%= fotoSrcset(p.capa) %>" sizes="(min-width: 900px) 50vw, 100vw" alt="<%= p.nome %>" fetchpriority="high" decoding="async">
   </div>
   <div class="largura capa-texto">
     <h1 class="capa-nome"><span><%= nomes[0] %></span> <span><%= nomes.slice(1).join(' ') %></span></h1>
@@ -22,7 +22,7 @@
 <% } else { %>
 <section class="capa">
   <% if (capa) { %>
-    <img class="capa-foto" src="/fotos/<%= capa.fotos[0] %>.webp" alt="<%= capa.titulo %>" fetchpriority="high">
+    <img class="capa-foto" src="/fotos/<%= capa.fotos[0] %>.webp" srcset="<%= fotoSrcset(capa.fotos[0]) %>" sizes="100vw" alt="<%= capa.titulo %>" fetchpriority="high" decoding="async">
   <% } %>
   <div class="capa-veu"></div>
   <div class="largura capa-texto">
@@ -56,12 +56,34 @@
     </div>
   </section>
 
+  <% // Condomínios escolhidos pelo Luciano; sem mapa ainda, o quadro mostra só o nome
+     const mapasHome = ['Supremo Itália', 'Florais Itália', 'Belvedere', 'Florais do Parque']
+       .map(nome => ({ nome, mapa: mapaCondominio(nome), link: mapaCondominio(nome) ? `/condominios/${slug(nome)}` : `/imoveis?local=${encodeURIComponent(nome)}` }));
+     const dep = (p.depoimentos || [])[0]; %>
+  <section class="secao largura conheco" id="confianca" aria-labelledby="t-confianca">
+    <div class="conheco-texto">
+      <p class="sobretitulo">Por que comprar comigo</p>
+      <h2 id="t-confianca">Conheço cada quadra<br>do <em>Jardim Itália</em></h2>
+      <p>É a região onde mais atuo, com escritório na própria Rua Perugia. Antes da visita, você já sabe a posição do lote, o sol da tarde, a distância da portaria e do lazer. É assim que ajudo meus clientes a escolher com segurança.</p>
+      <% if (dep) { %>
+      <blockquote class="conheco-frase">“<%= dep.texto %>”<cite><%= dep.nome %><% if (dep.local) { %> · <%= dep.local %><% } %></cite></blockquote>
+      <% } %>
+      <p class="conheco-links"><a class="link-seta" href="/mapas">Ver os mapas de todos os condomínios</a></p>
+    </div>
+    <div class="conheco-mapas">
+      <% mapasHome.forEach(m => { %>
+      <a href="<%= m.link %>" class="<%= m.mapa ? '' : 'sem-mapa' %>"><% if (m.mapa) { %><img src="/static/img/mapas/<%= m.mapa.arquivo %>-p.webp" alt="Mapa do <%= m.nome %>" loading="lazy"><% } %><span><small><%= m.mapa ? 'Mapa' : 'Condomínio' %></small><%= m.nome %></span></a>
+      <% }) %>
+    </div>
+  </section>
+
   <section class="secao-escura" id="encontro" aria-labelledby="t-encontro">
     <div class="largura encontro">
       <div class="encontro-texto">
         <h2 id="t-encontro">Não encontrou o imóvel ideal?</h2>
         <p>Conte o que você procura e eu faço a busca por você, inclusive entre imóveis que não estão anunciados.</p>
         <p class="encontro-sigilo">Parte das melhores casas de Cuiabá é vendida com discrição, sem anúncio público. Se você procura algo específico, ou quer vender o seu imóvel sem exposição, fale comigo diretamente.</p>
+        <p><a class="link-seta" href="<%= SIGILO.caminho %>">Conheça a <%= SIGILO.nome %></a></p>
       </div>
       <form class="encontro-form" data-whats="<%= p.whatsapp %>" data-nome="<%= nomes[0] %>">
         <label class="campo">
@@ -112,6 +134,23 @@
       <% } %>
     </div>
   </section>
+
+  <% const esc = escritorioMapa(p.escritorio); %>
+  <% if (esc) { %>
+  <section class="secao largura escritorio" id="escritorio" aria-labelledby="t-escritorio">
+    <div class="escritorio-texto">
+      <p class="sobretitulo">Onde estamos</p>
+      <h2 id="t-escritorio">Venha tomar um café</h2>
+      <% if (p.escritorio.nome) { %><p><strong><%= p.escritorio.nome %></strong><br><span class="suave">Sede em parceria</span></p><% } %>
+      <p><%= p.escritorio.endereco %></p>
+      <div class="escritorio-botoes">
+        <a class="botao" href="<%= esc.rota %>" target="_blank" rel="noopener">Como chegar</a>
+        <a class="botao botao-claro" target="_blank" rel="noopener" href="<%= linkWhats(p.whatsapp, `Olá, ${nomes[0]}! Gostaria de marcar uma conversa no seu escritório.`) %>">Marcar horário</a>
+      </div>
+    </div>
+    <div class="escritorio-mapa mapa-quadro"><iframe src="<%= esc.embed %>" title="Mapa do escritório" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+  </section>
+  <% } %>
 
   <% if (p.faq && p.faq.length) { %>
   <section class="secao largura perguntas" id="perguntas" aria-labelledby="t-perguntas">

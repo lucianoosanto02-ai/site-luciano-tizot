@@ -1,0 +1,7 @@
+<figure class="vendido">
+  <<%= v.link ? 'a' : 'div' %> class="vendido-foto"<% if (v.link) { %> href="<%= v.link %>" target="_blank" rel="noopener"<% } %>>
+    <img src="/fotos/<%= v.foto %>-p.webp" alt="<%= v.tipo || 'Imóvel' %> vendido<%= v.local ? ` em ${v.local}` : '' %>" loading="lazy" decoding="async">
+    <span class="vendido-selo">Vendido</span>
+  </<%= v.link ? 'a' : 'div' %>>
+  <figcaption><strong><%= v.local || (perfil.cidade || 'Cuiabá') %></strong><% if (v.data) { %><span class="suave"> · <%= mesAno(v.data) %></span><% } %></figcaption>
+</figure>

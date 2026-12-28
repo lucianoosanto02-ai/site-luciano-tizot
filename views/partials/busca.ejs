@@ -30,4 +30,25 @@
     </select>
   </label>
   <button class="botao" type="submit">Buscar imóveis</button>
+  <div class="busca-extra">
+    <label class="campo">
+      <span>Código do imóvel</span>
+      <input name="codigo" value="<%= filtro.codigo || '' %>" placeholder="Ex.: LT-1031" inputmode="text" autocomplete="off">
+    </label>
+    <label class="campo">
+      <span>Área mínima</span>
+      <select name="areaMin">
+        <option value="">Qualquer</option>
+        <% [200,300,400,500,700,1000].forEach(a => { %><option value="<%= a %>" <%= filtro.areaMin == a ? 'selected' : '' %>><%= a %> m² ou mais</option><% }) %>
+      </select>
+    </label>
+    <% if (typeof ORDENS !== 'undefined') { %>
+    <label class="campo">
+      <span>Ordenar por</span>
+      <select name="ordem">
+        <% Object.entries(ORDENS).forEach(([v, t]) => { %><option value="<%= v %>" <%= (filtro.ordem || '') === v ? 'selected' : '' %>><%= t %></option><% }) %>
+      </select>
+    </label>
+    <% } %>
+  </div>
 </form>

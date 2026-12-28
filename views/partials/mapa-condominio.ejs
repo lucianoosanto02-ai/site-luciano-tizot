@@ -1,0 +1,13 @@
+<%# Mapa de implantação com zoom: recebe { mapa } (um item de MAPAS) %>
+<figure class="mapa-zoom" data-mapa-zoom>
+  <div class="mapa-zoom-area" tabindex="0" aria-label="Mapa do <%= mapa.nome %>. Use a roda do mouse, os botões ou dois dedos para aproximar e arraste para mover.">
+    <img src="/static/img/mapas/<%= mapa.arquivo %>.webp" alt="Mapa de implantação do condomínio <%= mapa.nome %>, com quadras, lotes e áreas de lazer" loading="lazy" draggable="false">
+  </div>
+  <div class="mapa-zoom-botoes">
+    <button type="button" data-zoom="mais" aria-label="Aproximar">+</button>
+    <button type="button" data-zoom="menos" aria-label="Afastar">−</button>
+    <button type="button" data-zoom="inicio" aria-label="Ver o mapa inteiro">↺</button>
+    <button type="button" data-zoom="tela" aria-label="Tela cheia">⛶</button>
+  </div>
+  <figcaption>Mapa de implantação do <%= mapa.nome %>. Aproxime para ver quadras e lotes. Imagem ilustrativa da loteadora.</figcaption>
+</figure>

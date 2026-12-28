@@ -30,6 +30,10 @@
       <label class="campo"><span>E-mail</span><input name="email" type="email" value="<%= p.email || '' %>"></label>
       <label class="campo"><span>Instagram</span><input name="instagram" value="<%= p.instagram || '' %>" placeholder="seuperfil"></label>
     </div>
+    <div class="linha-2">
+      <label class="campo"><span>Escritório (nome no Google Maps)</span><input name="escritorioNome" maxlength="100" value="<%= p.escritorio?.nome || '' %>" placeholder="Ex.: Império Imóveis de Luxo"></label>
+      <label class="campo"><span>Endereço do escritório</span><input name="escritorioEndereco" maxlength="200" value="<%= p.escritorio?.endereco || '' %>" placeholder="Rua, número, bairro, cidade - UF, CEP"></label>
+    </div>
   </fieldset>
   <fieldset>
     <legend>Avaliações no Google (opcional)</legend>
@@ -39,6 +43,19 @@
       <label class="campo"><span>Link do perfil no Google</span><input name="googleLink" value="<%= p.google?.link || '' %>"></label>
     </div>
     <p class="suave">Se deixar em branco, o bloco de avaliações não aparece.</p>
+  </fieldset>
+  <fieldset>
+    <legend>Depoimentos de clientes (opcional)</legend>
+    <label class="campo"><span>Primeira linha: nome do cliente e, se quiser, o condomínio, separados por " - ". Linhas de baixo: o depoimento. Deixe uma linha em branco entre um depoimento e outro. Publique só com a autorização do cliente.</span>
+      <textarea name="depoimentos" rows="10" placeholder="Mariana e Paulo - Florais Itália&#10;O Luciano encontrou a nossa casa antes de ela ser anunciada..."><%= (p.depoimentos || []).map(d => `${d.nome}${d.local ? ` - ${d.local}` : ''}
+${d.texto}`).join('
+
+') %></textarea></label>
+  </fieldset>
+  <fieldset>
+    <legend>Depoimentos em vídeo (opcional)</legend>
+    <label class="campo"><span>Um vídeo por linha: o link do Reels do Instagram (ou YouTube), uma barra vertical "|" e a legenda.</span>
+      <textarea name="videos" rows="5" placeholder="https://www.instagram.com/reel/... | Fernanda e Sérgio, Belvedere I"><%= (p.videos || []).map(v => `${v.link}${v.legenda ? ` | ${v.legenda}` : ''}`).join('\n') %></textarea></label>
   </fieldset>
   <fieldset>
     <legend>Perguntas frequentes</legend>

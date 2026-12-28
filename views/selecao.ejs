@@ -1,0 +1,59 @@
+<%- include('partials/head', { descricao: `${SIGILO.nome}: casas de alto padrão em condomínios de ${perfil.cidade || 'Cuiabá'} compradas e vendidas com sigilo, sem anúncio público. Atendimento direto com ${perfil.nome}.` }) %>
+<% const p = perfil; const primeiro = (p.nome || '').split(' ')[0]; %>
+<main class="pagina-sigilo">
+  <section class="sigilo-capa">
+    <div class="largura">
+      <p class="sobretitulo">Off-market</p>
+      <h1><%= SIGILO.nome %></h1>
+      <p class="sigilo-frase">Parte das melhores casas de <%= p.cidade || 'Cuiabá' %> muda de dono sem nunca aparecer em portal, placa ou rede social. A <%= SIGILO.nome %> é onde essas negociações acontecem: em sigilo, com poucos compradores qualificados e atendimento direto comigo.</p>
+      <div class="capa-acoes">
+        <a class="botao botao-ipe" href="#comprar">Quero comprar</a>
+        <a class="botao botao-contorno-claro" href="#vender">Quero vender com sigilo</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao largura sigilo-motivos" aria-labelledby="t-como">
+    <h2 id="t-como">Como funciona</h2>
+    <ol class="passos">
+      <li><strong>Conversa reservada.</strong> Você me conta o que procura ou o que quer vender, só por WhatsApp ou pessoalmente.</li>
+      <li><strong>Seleção a dedo.</strong> Eu cruzo o seu perfil com imóveis que não estão anunciados e com compradores que já atendo.</li>
+      <li><strong>Apresentação discreta.</strong> Fotos, endereço e valores são mostrados só para quem tem perfil e interesse real.</li>
+      <li><strong>Negociação protegida.</strong> Sem exposição de nomes, valores ou da sua família em nenhum momento.</li>
+    </ol>
+  </section>
+
+  <section class="secao-escura" aria-label="Formulários">
+    <div class="largura sigilo-formas">
+      <form class="encontro-form sigilo-form" id="comprar" data-whats="<%= p.whatsapp %>" data-nome="<%= primeiro %>" data-assunto="comprar">
+        <h2>Quero comprar</h2>
+        <label class="campo"><span>Seu nome</span><input name="nome" required autocomplete="name"></label>
+        <div class="linha-2">
+          <label class="campo"><span>Investimento até</span>
+            <select name="valor"><option>R$ 3 milhões</option><option selected>R$ 5 milhões</option><option>R$ 8 milhões</option><option>R$ 12 milhões</option><option>Acima de R$ 12 milhões</option></select>
+          </label>
+          <label class="campo"><span>Condomínios de interesse</span>
+            <input name="locais" list="sigilo-locais" placeholder="Ex.: Florais, Alphaville">
+          </label>
+        </div>
+        <datalist id="sigilo-locais"><% locais.forEach(l => { %><option value="<%= l.nome %>"><% }) %></datalist>
+        <label class="campo"><span>O que não pode faltar</span><textarea name="detalhes" rows="3" placeholder="Ex.: térrea, 4 suítes, terreno grande"></textarea></label>
+        <button class="botao botao-ipe" type="submit">Enviar pelo WhatsApp</button>
+      </form>
+      <form class="encontro-form sigilo-form" id="vender" data-whats="<%= p.whatsapp %>" data-nome="<%= primeiro %>" data-assunto="vender">
+        <h2>Quero vender com sigilo</h2>
+        <label class="campo"><span>Seu nome</span><input name="nome" required autocomplete="name"></label>
+        <div class="linha-2">
+          <label class="campo"><span>Condomínio ou bairro</span><input name="locais" list="sigilo-locais" required></label>
+          <label class="campo"><span>Tipo</span>
+            <select name="tipo"><option>Casa em condomínio</option><option>Terreno em condomínio</option><option>Apartamento</option></select>
+          </label>
+        </div>
+        <label class="campo"><span>Algo que eu deva saber</span><textarea name="detalhes" rows="3" placeholder="Ex.: prazo, se aceita permuta, se ainda mora no imóvel"></textarea></label>
+        <button class="botao botao-ipe" type="submit">Enviar pelo WhatsApp</button>
+      </form>
+    </div>
+    <div class="largura"><p class="nota sigilo-nota">A mensagem abre no seu WhatsApp já escrita e vai direto para mim. Nada fica gravado no site.</p></div>
+  </section>
+</main>
+<%- include('partials/foot') %>

@@ -1,0 +1,16 @@
+<%- include('partials/head') %>
+<main class="largura pagina">
+  <p class="migalha"><a href="/imoveis">Imóveis</a> / Mapas</p>
+  <h1 class="pagina-titulo">Mapas dos condomínios</h1>
+  <p class="pagina-sub">Veja como cada condomínio é dividido: quadras, lotes, portarias e áreas de lazer. Toque em um mapa para abrir e aproximar.</p>
+  <div class="grade-mapas">
+    <% mapas.forEach(m => { %>
+    <a class="cartao-mapa" href="/condominios/<%= m.arquivo %>">
+      <span class="cartao-mapa-img"><img src="/static/img/mapas/<%= m.arquivo %>-p.webp" alt="Mapa do <%= m.nome %>" loading="lazy" width="640" height="460"></span>
+      <span class="cartao-mapa-nome"><%= m.nome %></span>
+      <span class="cartao-mapa-info"><%= m.total ? plural(m.total, 'imóvel disponível', 'imóveis disponíveis') : 'Ver mapa' %></span>
+    </a>
+    <% }) %>
+  </div>
+</main>
+<%- include('partials/foot') %>

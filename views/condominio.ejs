@@ -1,11 +1,18 @@
 <%- include('partials/head') %>
 <main class="largura pagina">
-  <p class="migalha"><a href="/imoveis">Imóveis</a> / <%= nome %></p>
+  <p class="migalha"><a href="/imoveis">Imóveis</a> / <% if (mapa) { %><a href="/mapas">Mapas</a> / <% } %><%= nome %></p>
   <h1 class="pagina-titulo"><%= nome %></h1>
-  <p class="pagina-sub"><%= cidade %>. <%= plural(imoveis.length, 'imóvel disponível', 'imóveis disponíveis') %>.</p>
+  <p class="pagina-sub"><%= cidade %>. <% if (imoveis.length) { %><%= plural(imoveis.length, 'imóvel disponível', 'imóveis disponíveis') %>.<% } else { %>No momento não há imóvel anunciado aqui, mas tenho opções fora dos anúncios.<% } %></p>
+  <% if (mapa) { %>
+  <section class="mapa-condominio" aria-label="Mapa do condomínio">
+    <%- include('partials/mapa-condominio', { mapa }) %>
+  </section>
+  <% } %>
+  <% if (imoveis.length) { %>
   <div class="grade-imoveis">
     <% imoveis.forEach(i => { %><%- include('partials/card', { i }) %><% }) %>
   </div>
+  <% } %>
   <div class="vazio">
     <p>Procura algo em <%= nome %> que não está aqui? Tenho acesso a imóveis que não são anunciados.</p>
     <a class="botao" target="_blank" rel="noopener" href="<%= linkWhats(perfil.whatsapp, `Olá! Procuro um imóvel em ${nome}. Pode me ajudar?`) %>">Perguntar no WhatsApp</a>
