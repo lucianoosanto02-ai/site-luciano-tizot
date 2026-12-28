@@ -128,3 +128,47 @@ export function mensagemImovel (i, url) {
   const onde = i.condominio || i.bairro;
   return `${i.titulo}${onde ? ` (${onde})` : ''}. ${formatarPreco(i.preco)}.\nVeja fotos e detalhes: ${url}`;
 }
+
+// Dados do imóvel no formato que o Google lê (schema.org), prontos para um <script type="application/ld+json">.
+// Só entra o que está preenchido; imóvel "Sob consulta" ou vendido fica sem oferta de preço.
+export function dadosEstruturados (i, perfil, siteUrl) {
+  const url = `${siteUrl}/imoveis/${i.ref}`;
+  const m2 = (v) => (Number(v) > 0 ? { '@type': 'QuantitativeValue', value: Number(v), unitCode: 'MTK' } : undefined);
+  const extra = [['Suítes', i.suites], ['Vagas', i.vagas], ['Área do terreno (m²)', i.areaTerreno]]
+    .filter(([, v]) => Number(v) > 0)
+    .map(([name, v]) => ({ '@type': 'PropertyValue', name, value: Number(v) }));
+  const moradia = i.tipo !== 'Terreno';
+  const dados = {
+    '@context': 'https://schema.org',
+    '@type': 'RealEstateListing',
+    name: i.titulo,
+    url,
+    description: i.descricao || undefined,
+    datePosted: i.criadoEm || undefined,
+    image: i.fotos?.length ? i.fotos.slice(0, 10).map((f) => `${siteUrl}/fotos/${f}.webp`) : undefined,
+    about: {
+      '@type': { Casa: 'House', Apartamento: 'Apartment' }[i.tipo] || 'Place',
+      name: i.titulo,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: i.condominio || i.bairro || undefined,
+        addressLocality: i.cidade || undefined,
+        addressRegion: 'MT',
+        addressCountry: 'BR',
+      },
+      floorSize: moradia ? m2(i.areaConstruida) : undefined,
+      numberOfBathroomsTotal: moradia && Number(i.banheiros) > 0 ? Number(i.banheiros) : undefined,
+      additionalProperty: extra.length ? extra : undefined,
+    },
+    offers: Number(i.preco) > 0 && i.status !== 'vendido' ? {
+      '@type': 'Offer',
+      url,
+      price: Number(i.preco),
+      priceCurrency: 'BRL',
+      availability: `https://schema.org/${i.status === 'reservado' ? 'Reserved' : 'InStock'}`,
+      seller: { '@type': 'RealEstateAgent', name: perfil?.nome, url: siteUrl, telephone: perfil?.whatsapp || undefined },
+    } : undefined,
+  };
+  // "<" escapado: um texto do anúncio nunca fecha o <script>
+  return JSON.stringify(dados).replace(/</g, '\\u003c');
+}

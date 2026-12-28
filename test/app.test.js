@@ -6,10 +6,10 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { construirApp } from '../src/app.js';
 
-async function montar (t) {
+async function montar (t, opcoes = {}) {
   const pasta = await mkdtemp(join(tmpdir(), 'site-'));
   await writeFile(join(pasta, 'perfil.json'), JSON.stringify({ nome: 'Luciano Tizot', titulo: 'Corretor', whatsapp: '+55 65 99999-0000' }));
-  const app = await construirApp({ pastaDados: pasta, senhaAdmin: 'segredo' });
+  const app = await construirApp({ pastaDados: pasta, senhaAdmin: 'segredo', ...opcoes });
   t.after(async () => { await app.close(); await rm(pasta, { recursive: true, force: true }); });
   return app;
 }
@@ -222,4 +222,47 @@ test('escritório com mapa e botão Como chegar', async (t) => {
   assert.match(home, /Onde estamos/);
   assert.match(home, /google\.com\/maps\/dir\/\?api=1&amp;destination=Imp%C3%A9rio/);
   assert.match(home, /Rua Perugia, 90/);
+});
+
+const casa = { titulo: 'Casa </script> teste', tipo: 'Casa', condominio: 'Belvedere I', cidade: 'Cuiabá', suites: 3, banheiros: 4, areaConstruida: 300, descricao: 'Boa casa' };
+const lerDados = (html) => JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+
+test('sitemap e robots mostram só o que é público', async (t) => {
+  const app = await montar(t, { urlBase: 'https://exemplo.com.br/' });
+  const a = await app.servicos.criar({ ...casa, preco: 3000000 });
+  const b = await app.servicos.criar({ ...casa, preco: 3000000, status: 'vendido' });
+  const c = await app.servicos.criar({ ...casa, preco: 3000000, publicado: false });
+  const robots = await app.inject('/robots.txt');
+  assert.match(robots.body, /Disallow: \/painel\n/);
+  assert.match(robots.body, /Sitemap: https:\/\/exemplo\.com\.br\/sitemap\.xml/);
+  const mapa = await app.inject('/sitemap.xml');
+  assert.match(mapa.headers['content-type'], /xml/);
+  assert.ok(mapa.body.includes(`<loc>https://exemplo.com.br/imoveis/${a.ref}</loc>`));
+  assert.ok(!mapa.body.includes(b.ref));
+  assert.ok(!mapa.body.includes(c.ref));
+  assert.ok(!mapa.body.includes('/condominios/belvedere-i<'));
+  for (const [, url] of mapa.body.matchAll(/<loc>https:\/\/exemplo\.com\.br(.*?)<\/loc>/g)) {
+    assert.equal((await app.inject(url)).statusCode, 200, url);
+  }
+});
+
+test('dados do imóvel para o Google', async (t) => {
+  const app = await montar(t, { urlBase: 'https://exemplo.com.br' });
+  const a = await app.servicos.criar({ ...casa, preco: 3000000 });
+  const dados = lerDados((await app.inject(`/imoveis/${a.ref}`)).body);
+  assert.equal(dados.name, casa.titulo);
+  assert.equal(dados.offers.price, 3000000);
+  assert.equal(dados.about.floorSize.value, 300);
+  assert.equal(dados.url, `https://exemplo.com.br/imoveis/${a.ref}`);
+  const semPreco = await app.servicos.criar({ ...casa, preco: 0 });
+  assert.equal(lerDados((await app.inject(`/imoveis/${semPreco.ref}`)).body).offers, undefined);
+});
+
+test('www vai para o endereço principal', async (t) => {
+  const app = await montar(t, { urlBase: 'https://exemplo.com.br' });
+  const r = await app.inject({ url: '/imoveis?tipo=Casa', headers: { host: 'www.exemplo.com.br' } });
+  assert.equal(r.statusCode, 301);
+  assert.equal(r.headers.location, 'https://exemplo.com.br/imoveis?tipo=Casa');
+  assert.equal((await app.inject({ url: '/', headers: { host: 'exemplo.com.br' } })).statusCode, 200);
+  assert.equal((await app.inject({ url: '/', headers: { host: 'www.outro.com' } })).statusCode, 200);
 });

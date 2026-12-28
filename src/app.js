@@ -15,6 +15,7 @@ import { criarServicos } from './servicos.js';
 import rotaMcp from './mcp.js';
 import * as util from './util.js';
 import rotasPublicas, { rotasExtras } from './routes/public.js';
+import rotasGoogle from './routes/google.js';
 import rotasAdmin from './routes/admin.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -46,6 +47,16 @@ export async function construirApp ({
     reply.locals = { ...reply.locals, siteUrl: urlBase.replace(/\/$/, '') || `${req.protocol}://${req.host}` };
   });
 
+  // www.endereço vai para o endereço principal, para o Google não ver dois sites iguais
+  const principal = /^https?:\/\//.test(urlBase) ? new URL(urlBase) : null;
+  if (principal && !principal.hostname.startsWith('www.')) {
+    app.addHook('onRequest', async (req, reply) => {
+      if (req.hostname === `www.${principal.hostname}` && ['GET', 'HEAD'].includes(req.method)) {
+        return reply.redirect(principal.origin + req.url, 301);
+      }
+    });
+  }
+
   await app.register(fastifyCookie, { secret: segredoCookie });
   await app.register(fastifyFormbody);
   await app.register(fastifyMultipart, { limits: { fileSize: 25 * 1024 * 1024, files: 40 } });
@@ -74,6 +85,7 @@ export async function construirApp ({
 
   await app.register(rotasPublicas);
   await app.register(rotasExtras);
+  await app.register(rotasGoogle);
   await app.register(rotasAdmin, { prefix: '/painel' });
   if (tokenMcp) await app.register(rotaMcp, { token: tokenMcp, urlBase: urlBase.replace(/\/$/, '') });
 

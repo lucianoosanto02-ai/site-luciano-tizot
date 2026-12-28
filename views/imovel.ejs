@@ -7,6 +7,7 @@
    const lugar = i.condominio || i.bairro; %>
 <% const urlImovel = `${typeof siteUrl !== 'undefined' ? siteUrl : ''}/imoveis/${i.ref}`; %>
 <%- include('partials/head', { descricao: `${i.condominio || i.bairro}, ${i.cidade}. ${formatarPreco(i.preco)}. Ref. ${i.ref}.`, ogTitulo: i.titulo, ogUrl: `/imoveis/${i.ref}`, ogImagem: i.fotos[0] ? `/imoveis/${i.ref}/capa.jpg` : '' }) %>
+<script type="application/ld+json"><%- dadosEstruturados(i, p, typeof siteUrl !== 'undefined' ? siteUrl : '') %></script>
 <main class="pagina-imovel">
   <div class="largura">
     <p class="migalha"><a href="/imoveis">Imóveis</a> / <% if (i.condominio) { %><a href="/condominios/<%= slug(i.condominio) %>"><%= i.condominio %></a> / <% } %>Ref. <%= i.ref %></p>
